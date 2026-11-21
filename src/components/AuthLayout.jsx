@@ -1,6 +1,6 @@
 export default function AuthLayout({ children }) {
   return (
-    <main className="flex min-h-svh items-center justify-center bg-white px-6 py-12">
+    <main className="auth-bg flex min-h-svh items-center justify-center px-6 py-12">
       <div className="w-full max-w-xs">
         <div className="flex flex-col items-center text-center">
           <h1 className="text-3xl font-light tracking-tight text-slate-900">

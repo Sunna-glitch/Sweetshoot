@@ -5,3 +5,7 @@ body,
 #root {
   min-height: 100%;
 }
+
+.auth-bg {
+  background: radial-gradient(120% 120% at 50% 0%, #faf5ff 0%, #ffffff 60%);
+}
