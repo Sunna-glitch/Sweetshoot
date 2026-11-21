@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/authContext.js'
 import AuthLayout from '../components/AuthLayout.jsx'
-import AuthProviders from '../components/AuthProviders.jsx'
 
 export default function RegisterPage() {
   const { isAuthenticated, register } = useAuth()
@@ -30,7 +29,7 @@ export default function RegisterPage() {
   }
 
   return (
-    <AuthLayout>
+    <AuthLayout title="Create account">
       <form onSubmit={handleSubmit} className="space-y-3">
         <label htmlFor="name" className="sr-only">
           Nombre
@@ -43,7 +42,7 @@ export default function RegisterPage() {
           value={name}
           onChange={(event) => setName(event.target.value)}
           placeholder="Nombre"
-          className="w-full border border-slate-300 px-3 py-2.5 text-sm outline-none placeholder:text-slate-400 focus:border-slate-900"
+          className="w-full border border-white/25 bg-white/5 px-3 py-2.5 text-sm text-white outline-none placeholder:text-white/40 focus:border-orange-400"
         />
 
         <label htmlFor="email" className="sr-only">
@@ -57,7 +56,7 @@ export default function RegisterPage() {
           value={email}
           onChange={(event) => setEmail(event.target.value)}
           placeholder="Correo electrónico"
-          className="w-full border border-slate-300 px-3 py-2.5 text-sm outline-none placeholder:text-slate-400 focus:border-slate-900"
+          className="w-full border border-white/25 bg-white/5 px-3 py-2.5 text-sm text-white outline-none placeholder:text-white/40 focus:border-orange-400"
         />
 
         <label htmlFor="password" className="sr-only">
@@ -72,13 +71,13 @@ export default function RegisterPage() {
           value={password}
           onChange={(event) => setPassword(event.target.value)}
           placeholder="Contraseña"
-          className="w-full border border-slate-300 px-3 py-2.5 text-sm outline-none placeholder:text-slate-400 focus:border-slate-900"
+          className="w-full border border-white/25 bg-white/5 px-3 py-2.5 text-sm text-white outline-none placeholder:text-white/40 focus:border-orange-400"
         />
 
         {error && (
           <p
             role="alert"
-            className="border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-600"
+            className="border border-red-400/40 bg-red-500/10 px-3 py-2 text-xs text-red-200"
           >
             {error}
           </p>
@@ -86,7 +85,7 @@ export default function RegisterPage() {
 
         <button
           type="submit"
-          className="w-full bg-slate-900 px-4 py-2.5 text-sm font-medium text-white hover:bg-slate-700"
+          className="w-full bg-orange-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-orange-600"
         >
           Registrarse
         </button>
@@ -94,12 +93,10 @@ export default function RegisterPage() {
 
       <Link
         to="/login"
-        className="mt-3 block w-full border border-slate-300 px-4 py-2.5 text-center text-sm font-medium text-slate-700 hover:bg-slate-50"
+        className="mt-3 block w-full border border-white/25 px-4 py-2.5 text-center text-sm font-medium text-white hover:bg-white/10"
       >
         Iniciar sesión
       </Link>
-
-      <AuthProviders />
     </AuthLayout>
   )
 }

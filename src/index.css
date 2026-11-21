@@ -7,5 +7,93 @@ body,
 }
 
 .auth-bg {
+  position: relative;
   background: radial-gradient(120% 120% at 50% 0%, #faf5ff 0%, #ffffff 60%);
+}
+
+.auth-page {
+  position: relative;
+  background-color: #0b0e14;
+  overflow: hidden;
+}
+
+.auth-page::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(8, 10, 16, 0.78), rgba(8, 10, 16, 0.92)),
+    url("/auth-bg.jpg");
+  background-size: cover;
+  background-position: center;
+  animation: slow-zoom 24s ease-in-out infinite alternate;
+}
+
+@keyframes slow-zoom {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.06);
+  }
+}
+
+.auth-bg::before,
+.auth-bg::after {
+  content: "";
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(80px);
+  opacity: 0.35;
+  pointer-events: none;
+  animation: float 12s ease-in-out infinite alternate;
+}
+
+.auth-bg::before {
+  top: -80px;
+  left: -60px;
+  width: 260px;
+  height: 260px;
+  background: #d8b4fe;
+}
+
+.auth-bg::after {
+  right: -80px;
+  bottom: -120px;
+  width: 300px;
+  height: 300px;
+  background: #bfdbfe;
+  animation-delay: -6s;
+}
+
+@keyframes float {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(20px, 18px, 0) scale(1.12);
+  }
+}
+
+.logo-ring {
+  animation: ring-pulse 4s ease-in-out infinite;
+}
+
+@keyframes ring-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(168, 85, 247, 0);
+  }
+  50% {
+    box-shadow: 0 0 0 10px rgba(168, 85, 247, 0.06);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-bg::before,
+  .auth-bg::after,
+  .auth-page::before,
+  .logo-ring {
+    animation: none;
+  }
 }
