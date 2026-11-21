@@ -41,18 +41,14 @@ export default function AuthProviders() {
   }
 
   return (
-    <div className="mt-6">
-      <div className="flex items-center gap-3 text-[11px] uppercase tracking-wider text-slate-400">
-        <span className="h-px flex-1 bg-slate-200" />
-        o continuar con
-        <span className="h-px flex-1 bg-slate-200" />
-      </div>
+    <div className="mt-8 border-t border-white/15 pt-6">
+      <p className="text-xs text-white/60">O entra con</p>
 
-      <div className="mt-4 space-y-2">
+      <div className="mt-3 grid grid-cols-3 gap-2">
         <button
           type="button"
           onClick={() => loginWithProvider('google')}
-          className="flex w-full items-center justify-center gap-2 border border-slate-300 px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50"
+          className="btn-ghost"
         >
           <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden="true">
             <path
@@ -78,7 +74,7 @@ export default function AuthProviders() {
         <button
           type="button"
           onClick={() => loginWithProvider('apple')}
-          className="flex w-full items-center justify-center gap-2 border border-slate-300 px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50"
+          className="btn-ghost"
         >
           <svg viewBox="0 0 24 24" className="h-4 w-4 fill-current" aria-hidden="true">
             <path d="M17.05 12.536c-.03-3.127 2.55-4.64 2.667-4.711-1.454-2.128-3.72-2.42-4.523-2.45-1.925-.197-3.757 1.133-4.734 1.133-.977 0-2.484-1.105-4.086-1.075-2.1.03-4.042 1.22-5.124 3.099-2.186 3.79-.56 9.386 1.57 12.446 1.04 1.503 2.278 3.188 3.904 3.128 1.567-.06 2.16-1.013 4.056-1.013 1.896 0 2.429 1.013 4.086.983 1.688-.03 2.758-1.534 3.79-3.043 1.192-1.735 1.683-3.418 1.711-3.507-.038-.015-3.284-1.26-3.317-4.99zM14.15 3.733c.864-1.046 1.446-2.499 1.287-3.948-1.246.05-2.756.83-3.65 1.876-.802.927-1.504 2.408-1.316 3.826 1.39.107 2.812-.706 3.679-1.754z" />
@@ -89,7 +85,7 @@ export default function AuthProviders() {
         <button
           type="button"
           onClick={openPhone}
-          className="flex w-full items-center justify-center gap-2 border border-slate-300 px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50"
+          className="btn-ghost"
         >
           <svg
             viewBox="0 0 24 24"
@@ -104,7 +100,7 @@ export default function AuthProviders() {
             <rect x="6" y="2" width="12" height="20" rx="1" />
             <path d="M10 18h4" />
           </svg>
-          Número de teléfono
+          Teléfono
         </button>
       </div>
 
@@ -128,18 +124,18 @@ export default function AuthProviders() {
             placeholder={
               step === 'number' ? 'Número de teléfono' : 'Código de verificación'
             }
-            className="w-full border border-slate-300 px-3 py-2.5 text-sm outline-none placeholder:text-slate-400 focus:border-slate-900"
+            className="auth-field"
           />
           <button
             type="submit"
-            className="w-full bg-slate-900 px-4 py-2.5 text-sm font-medium text-white hover:bg-slate-700"
+            className="btn-red w-full"
           >
             {step === 'number' ? 'Enviar código' : 'Verificar'}
           </button>
           {error && (
             <p
               role="alert"
-              className="border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-600"
+              className="auth-error"
             >
               {error}
             </p>
@@ -147,7 +143,7 @@ export default function AuthProviders() {
         </form>
       )}
 
-      <p className="mt-4 text-center text-[11px] text-slate-400">
+      <p className="mt-6 text-xs text-white/40">
         Conexión simulada · sin backend
       </p>
     </div>

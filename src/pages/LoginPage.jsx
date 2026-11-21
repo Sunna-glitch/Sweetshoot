@@ -31,92 +31,101 @@ export default function LoginPage() {
   }
 
   return (
-    <AuthLayout>
-      <form onSubmit={handleSubmit} className="space-y-3">
-        <label htmlFor="email" className="sr-only">
-          Correo electrónico
-        </label>
-        <input
-          id="email"
-          type="email"
-          autoComplete="email"
-          required
-          value={email}
-          onChange={(event) => setEmail(event.target.value)}
-          placeholder="Correo electrónico"
-          className="w-full border border-slate-300 px-3 py-2.5 text-sm outline-none placeholder:text-slate-400 focus:border-slate-900"
-        />
-
-        <label htmlFor="password" className="sr-only">
-          Contraseña
-        </label>
-        <div className="relative">
+    <AuthLayout
+      title="Iniciar sesión"
+      heroTitle={
+        <>
+          Bienvenido
+          <br />
+          de nuevo
+        </>
+      }
+      heroText="Pizzas, hamburguesas y pines. Reserva tu pedido y te avisamos por correo cuando esté listo para recoger."
+    >
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <div>
+          <label htmlFor="email" className="auth-label">
+            Correo electrónico
+          </label>
           <input
-            id="password"
-            type={showPassword ? 'text' : 'password'}
-            autoComplete="current-password"
+            id="email"
+            type="email"
+            autoComplete="email"
             required
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-            placeholder="Contraseña"
-            className="w-full border border-slate-300 px-3 py-2.5 pr-10 text-sm outline-none placeholder:text-slate-400 focus:border-slate-900"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            className="auth-field"
           />
-          <button
-            type="button"
-            onClick={() => setShowPassword((visible) => !visible)}
-            aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
-            className="absolute inset-y-0 right-0 flex items-center px-3 text-slate-400 hover:text-slate-700"
-          >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="h-4 w-4"
-              aria-hidden="true"
+        </div>
+
+        <div>
+          <label htmlFor="password" className="auth-label">
+            Contraseña
+          </label>
+          <div className="relative">
+            <input
+              id="password"
+              type={showPassword ? 'text' : 'password'}
+              autoComplete="current-password"
+              required
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              className="auth-field pr-10"
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword((visible) => !visible)}
+              aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+              className="absolute inset-y-0 right-0 flex items-center px-3 text-muted transition-colors hover:text-ink"
             >
-              {showPassword ? (
-                <>
-                  <path d="m3 3 18 18" />
-                  <path d="M10.6 10.6a3 3 0 0 0 4.2 4.2" />
-                  <path d="M9.9 5.2A10.6 10.6 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-2.2 3.2M6.2 6.2A17 17 0 0 0 2 12s3.5 7 10 7a10 10 0 0 0 3.8-.7" />
-                </>
-              ) : (
-                <>
-                  <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
-                  <circle cx="12" cy="12" r="3" />
-                </>
-              )}
-            </svg>
-          </button>
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="h-4 w-4"
+                aria-hidden="true"
+              >
+                {showPassword ? (
+                  <>
+                    <path d="m3 3 18 18" />
+                    <path d="M10.6 10.6a3 3 0 0 0 4.2 4.2" />
+                    <path d="M9.9 5.2A10.6 10.6 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-2.2 3.2M6.2 6.2A17 17 0 0 0 2 12s3.5 7 10 7a10 10 0 0 0 3.8-.7" />
+                  </>
+                ) : (
+                  <>
+                    <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
+                    <circle cx="12" cy="12" r="3" />
+                  </>
+                )}
+              </svg>
+            </button>
+          </div>
         </div>
 
         {error && (
-          <p
-            role="alert"
-            className="border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-600"
-          >
+          <p role="alert" className="auth-error">
             {error}
           </p>
         )}
 
-        <button
-          type="submit"
-          className="w-full bg-slate-900 px-4 py-2.5 text-sm font-medium text-white hover:bg-slate-700"
-        >
-          Iniciar sesión
+        <button type="submit" className="btn-red">
+          Entrar
         </button>
       </form>
 
-      <Link
-        to="/registro"
-        className="mt-3 block w-full border border-slate-300 px-4 py-2.5 text-center text-sm font-medium text-slate-700 hover:bg-slate-50"
-      >
-        Registrarse
-      </Link>
+      <p className="mt-5 text-sm text-white/75">
+        ¿No tienes cuenta?{' '}
+        <Link
+          to="/registro"
+          className="text-white underline underline-offset-4 hover:text-white/80"
+        >
+          Regístrate
+        </Link>
+      </p>
 
       <AuthProviders />
     </AuthLayout>

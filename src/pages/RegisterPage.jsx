@@ -30,74 +30,84 @@ export default function RegisterPage() {
   }
 
   return (
-    <AuthLayout>
-      <form onSubmit={handleSubmit} className="space-y-3">
-        <label htmlFor="name" className="sr-only">
-          Nombre
-        </label>
-        <input
-          id="name"
-          type="text"
-          autoComplete="name"
-          required
-          value={name}
-          onChange={(event) => setName(event.target.value)}
-          placeholder="Nombre"
-          className="w-full border border-slate-300 px-3 py-2.5 text-sm outline-none placeholder:text-slate-400 focus:border-slate-900"
-        />
+    <AuthLayout
+      title="Crear cuenta"
+      heroTitle={
+        <>
+          Únete a
+          <br />
+          Sweetshoot
+        </>
+      }
+      heroText="Crea tu cuenta en un minuto y empieza a reservar tu comida favorita."
+    >
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <div>
+          <label htmlFor="name" className="auth-label">
+            Nombre
+          </label>
+          <input
+            id="name"
+            type="text"
+            autoComplete="name"
+            required
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+            className="auth-field"
+          />
+        </div>
 
-        <label htmlFor="email" className="sr-only">
-          Correo electrónico
-        </label>
-        <input
-          id="email"
-          type="email"
-          autoComplete="email"
-          required
-          value={email}
-          onChange={(event) => setEmail(event.target.value)}
-          placeholder="Correo electrónico"
-          className="w-full border border-slate-300 px-3 py-2.5 text-sm outline-none placeholder:text-slate-400 focus:border-slate-900"
-        />
+        <div>
+          <label htmlFor="email" className="auth-label">
+            Correo electrónico
+          </label>
+          <input
+            id="email"
+            type="email"
+            autoComplete="email"
+            required
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            className="auth-field"
+          />
+        </div>
 
-        <label htmlFor="password" className="sr-only">
-          Contraseña
-        </label>
-        <input
-          id="password"
-          type="password"
-          autoComplete="new-password"
-          required
-          minLength={6}
-          value={password}
-          onChange={(event) => setPassword(event.target.value)}
-          placeholder="Contraseña"
-          className="w-full border border-slate-300 px-3 py-2.5 text-sm outline-none placeholder:text-slate-400 focus:border-slate-900"
-        />
+        <div>
+          <label htmlFor="password" className="auth-label">
+            Contraseña
+          </label>
+          <input
+            id="password"
+            type="password"
+            autoComplete="new-password"
+            required
+            minLength={6}
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+            className="auth-field"
+          />
+        </div>
 
         {error && (
-          <p
-            role="alert"
-            className="border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-600"
-          >
+          <p role="alert" className="auth-error">
             {error}
           </p>
         )}
 
-        <button
-          type="submit"
-          className="w-full bg-slate-900 px-4 py-2.5 text-sm font-medium text-white hover:bg-slate-700"
-        >
-          Registrarse
+        <button type="submit" className="btn-red">
+          Crear cuenta
         </button>
       </form>
 
-      <Link
-        to="/login"
-        className="mt-3 block w-full border border-slate-300 px-4 py-2.5 text-center text-sm font-medium text-slate-700 hover:bg-slate-50"
-      >
-        Iniciar sesión
-      </Link>
+      <p className="mt-5 text-sm text-white/75">
+        ¿Ya tienes cuenta?{' '}
+        <Link
+          to="/login"
+          className="text-white underline underline-offset-4 hover:text-white/80"
+        >
+          Inicia sesión
+        </Link>
+      </p>
 
       <AuthProviders />
     </AuthLayout>

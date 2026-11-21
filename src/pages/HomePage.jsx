@@ -1,24 +1,44 @@
 import { useAuth } from '../auth/authContext.js'
+import Logo from '../components/Logo.jsx'
 
 export default function HomePage() {
   const { user, logout } = useAuth()
+  const isSeller = user.role === 'seller'
 
   return (
-    <main className="auth-bg flex min-h-svh items-center justify-center px-6">
-      <div className="w-full max-w-xs border border-slate-200 p-6 text-center">
-        <p className="text-sm text-slate-500">Sesión iniciada como</p>
-        <p className="mt-1 text-lg text-slate-900">{user.name}</p>
-        <p className="mt-1 text-xs text-slate-400">
-          Rol: {user.role === 'seller' ? 'vendedor' : 'comprador'}
+    <div className="min-h-svh border-t-4 border-navy">
+      <header className="border-b border-line">
+        <div className="mx-auto flex max-w-4xl items-center justify-between px-6 py-4">
+          <Logo />
+          <button
+            type="button"
+            onClick={logout}
+            className="text-sm text-muted transition-colors hover:text-ink"
+          >
+            Cerrar sesión
+          </button>
+        </div>
+      </header>
+
+      <main className="mx-auto max-w-4xl px-6 py-14">
+        <p className="text-sm text-muted">
+          {isSeller ? 'Vendedor' : 'Comprador'}
+          {user.email && (
+            <>
+              <span className="mx-2 text-line">/</span>
+              {user.email}
+            </>
+          )}
         </p>
-        <button
-          type="button"
-          onClick={logout}
-          className="mt-6 w-full border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
-        >
-          Cerrar sesión
-        </button>
-      </div>
-    </main>
+        <h1 className="mt-2 text-3xl font-semibold tracking-tight text-ink">
+          Hola, {user.name}<span className="text-red">.</span>
+        </h1>
+        <p className="mt-4 max-w-md text-sm leading-relaxed text-muted">
+          {isSeller
+            ? 'Aquí verás los pedidos que entren y podrás marcarlos como listos.'
+            : 'Aquí verás el menú de comida y pines para hacer tu reserva.'}
+        </p>
+      </main>
+    </div>
   )
 }

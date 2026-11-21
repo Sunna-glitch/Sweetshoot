@@ -1,11 +1,64 @@
 @import "tailwindcss";
 
+@theme {
+  --font-sans: "Outfit", ui-sans-serif, system-ui, sans-serif;
+
+  --color-ink: #0f1b33;
+  --color-navy: #1b3a6b;
+  --color-navy-dark: #132b52;
+  --color-red: #c8282e;
+  --color-line: #e3e6ec;
+  --color-muted: #6b7280;
+}
+
 html,
 body,
 #root {
   min-height: 100%;
 }
 
-.auth-bg {
-  background: radial-gradient(120% 120% at 50% 0%, #faf5ff 0%, #ffffff 60%);
+body {
+  @apply bg-white font-sans text-ink antialiased;
+}
+
+@layer components {
+  .field {
+    @apply w-full rounded-md border border-line bg-white px-3 py-2.5 text-sm text-ink outline-none transition-colors placeholder:text-muted/70 focus:border-navy;
+  }
+
+  .btn-primary {
+    @apply w-full rounded-md bg-navy px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-navy-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy;
+  }
+
+  .btn-outline {
+    @apply flex w-full items-center justify-center gap-2 rounded-md border border-line bg-white px-4 py-2.5 text-sm text-ink transition-colors hover:border-ink/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy;
+  }
+
+  .auth-label {
+    @apply mb-1.5 block text-sm text-white/90;
+  }
+
+  .auth-field {
+    @apply w-full rounded-sm border border-transparent bg-white px-3 py-2.5 text-sm text-ink outline-none transition-colors placeholder:text-muted/70 focus:border-navy;
+  }
+
+  .btn-red {
+    @apply rounded-sm bg-red px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#a91f24] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white;
+  }
+
+  .btn-ghost {
+    @apply flex w-full items-center justify-center gap-2 rounded-sm border border-white/30 px-3 py-2.5 text-sm text-white transition-colors hover:border-white/70 hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white;
+  }
+
+  .auth-error {
+    @apply border-l-2 border-[#ff8a8e] pl-3 text-xs text-[#ffb3b6];
+  }
+
+  .link {
+    @apply text-red underline-offset-4 hover:underline;
+  }
+
+  .alert-error {
+    @apply border-l-2 border-red pl-3 text-xs text-red;
+  }
 }
