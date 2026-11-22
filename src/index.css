@@ -27,11 +27,11 @@ body {
   }
 
   .btn-primary {
-    @apply w-full rounded-md bg-navy px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-navy-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy;
+    @apply w-full rounded-none bg-navy px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-navy-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy;
   }
 
   .btn-outline {
-    @apply flex w-full items-center justify-center gap-2 rounded-md border border-line bg-white px-4 py-2.5 text-sm text-ink transition-colors hover:border-ink/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy;
+    @apply flex w-full items-center justify-center gap-2 rounded-none border border-line bg-white px-4 py-2.5 text-sm text-ink transition-colors hover:border-ink/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy;
   }
 
   .auth-label {
@@ -39,15 +39,15 @@ body {
   }
 
   .auth-field {
-    @apply w-full rounded-sm border border-transparent bg-white px-3 py-2.5 text-sm text-ink outline-none transition-colors placeholder:text-muted/70 focus:border-navy;
+    @apply w-full border border-line bg-white px-3 py-2.5 text-sm text-ink outline-none transition-colors placeholder:text-muted/70 focus:border-navy;
   }
 
   .btn-red {
-    @apply rounded-sm bg-red px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#a91f24] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white;
+    @apply rounded-none bg-red px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#a91f24] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white;
   }
 
   .btn-ghost {
-    @apply flex w-full items-center justify-center gap-2 rounded-sm border border-white/30 px-3 py-2.5 text-sm text-white transition-colors hover:border-white/70 hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white;
+    @apply flex w-full items-center justify-center gap-2 rounded-none border border-white/30 px-3 py-2.5 text-sm text-white transition-colors hover:border-white/70 hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white;
   }
 
   .auth-error {
@@ -60,5 +60,215 @@ body {
 
   .alert-error {
     @apply border-l-2 border-red pl-3 text-xs text-red;
+  }
+}
+
+.enter-float {
+  animation:
+    rise-fade 0.8s ease-out both,
+    levitate 4s ease-in-out 0.8s infinite;
+}
+
+.enter-only-delay {
+  animation: rise-fade 0.8s ease-out 0.25s both;
+}
+
+@keyframes rise-fade {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes levitate {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.typewriter {
+  display: inline-block;
+  overflow: hidden;
+  white-space: nowrap;
+  width: 0;
+  animation: typing 1.2s steps(11, end) forwards;
+}
+
+@keyframes typing {
+  to {
+    width: 11ch;
+  }
+}
+
+.welcome-exit .welcome-item {
+  animation: welcome-exit 0.9s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.welcome-exit .welcome-item:nth-child(2) {
+  animation-delay: 0.06s;
+}
+
+.welcome-exit .welcome-item:nth-child(3) {
+  animation-delay: 0.12s;
+}
+
+@keyframes welcome-exit {
+  from {
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.7);
+    filter: blur(10px);
+  }
+}
+
+.welcome-ripple {
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 9999px;
+  opacity: 0;
+  transform: scale(0.4);
+}
+
+.welcome-ripple.is-active {
+  animation: welcome-ripple 0.9s ease-out forwards;
+}
+
+@keyframes welcome-ripple {
+  0% {
+    opacity: 0.6;
+    transform: scale(0.4);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(3.2);
+  }
+}
+
+.auth-enter {
+  animation: auth-in 0.7s ease-out both;
+}
+
+.auth-enter-delay {
+  animation-delay: 0.1s;
+}
+
+.auth-enter-delay-2 {
+  animation-delay: 0.2s;
+}
+
+@keyframes auth-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.wave-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.wave-overlay svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.wave-overlay path {
+  fill: #0f1b33;
+}
+
+.wave-cover-up svg {
+  animation: wave-cover-up 0.65s ease-in-out forwards;
+}
+
+.wave-reveal-up svg {
+  animation: wave-reveal-up 0.7s ease-in-out forwards;
+}
+
+.wave-cover-down svg {
+  animation: wave-cover-down 0.65s ease-in-out forwards;
+}
+
+.wave-reveal-down svg {
+  animation: wave-reveal-down 0.7s ease-in-out forwards;
+}
+
+@keyframes wave-cover-up {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(-25%);
+  }
+}
+
+@keyframes wave-reveal-up {
+  from {
+    transform: translateY(-25%);
+  }
+  to {
+    transform: translateY(-200%);
+  }
+}
+
+@keyframes wave-cover-down {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: translateY(25%);
+  }
+}
+
+@keyframes wave-reveal-down {
+  from {
+    transform: translateY(-25%);
+  }
+  to {
+    transform: translateY(200%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .enter-float,
+  .enter-only-delay,
+  .typewriter {
+    animation: none;
+    opacity: 1;
+    width: auto;
+  }
+
+  .wave-cover-up svg,
+  .wave-reveal-up svg,
+  .wave-cover-down svg,
+  .wave-reveal-down svg {
+    animation-duration: 0.01ms;
+  }
+
+  .welcome-exit .welcome-item,
+  .welcome-ripple.is-active,
+  .auth-enter {
+    animation-duration: 0.01ms;
   }
 }

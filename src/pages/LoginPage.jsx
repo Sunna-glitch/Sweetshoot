@@ -1,12 +1,15 @@
 import { useState } from 'react'
-import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
+import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/authContext.js'
 import AuthLayout from '../components/AuthLayout.jsx'
+import { SLOGAN } from '../constants/copy.js'
 import AuthProviders from '../components/AuthProviders.jsx'
+import { useWaveNavigate } from '../components/waveContext.js'
 
 export default function LoginPage() {
   const { isAuthenticated, login } = useAuth()
   const navigate = useNavigate()
+  const waveNavigate = useWaveNavigate()
   const location = useLocation()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -40,7 +43,7 @@ export default function LoginPage() {
           de nuevo
         </>
       }
-      heroText="Pizzas, hamburguesas y pines. Reserva tu pedido y te avisamos por correo cuando esté listo para recoger."
+      heroText={SLOGAN}
     >
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
@@ -119,12 +122,13 @@ export default function LoginPage() {
 
       <p className="mt-5 text-sm text-white/75">
         ¿No tienes cuenta?{' '}
-        <Link
-          to="/registro"
+        <button
+          type="button"
+          onClick={() => waveNavigate('/registro', 'up')}
           className="text-white underline underline-offset-4 hover:text-white/80"
         >
           Regístrate
-        </Link>
+        </button>
       </p>
 
       <AuthProviders />

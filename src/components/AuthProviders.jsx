@@ -3,7 +3,7 @@ import { useAuth } from '../auth/authContext.js'
 
 const MOCK_CODE = '123456'
 
-export default function AuthProviders() {
+export default function AuthProviders({ compact = false }) {
   const { loginWithProvider } = useAuth()
   const [showPhone, setShowPhone] = useState(false)
   const [step, setStep] = useState('number')
@@ -41,10 +41,14 @@ export default function AuthProviders() {
   }
 
   return (
-    <div className="mt-8 border-t border-white/15 pt-6">
+    <div
+      className={`border-t border-white/15 ${
+        compact ? 'mt-5 pt-4' : 'mt-8 pt-6'
+      }`}
+    >
       <p className="text-xs text-white/60">O entra con</p>
 
-      <div className="mt-3 grid grid-cols-3 gap-2">
+      <div className={`grid grid-cols-3 gap-2 ${compact ? 'mt-2' : 'mt-3'}`}>
         <button
           type="button"
           onClick={() => loginWithProvider('google')}
@@ -143,8 +147,8 @@ export default function AuthProviders() {
         </form>
       )}
 
-      <p className="mt-6 text-xs text-white/40">
-        Conexión simulada · sin backend
+      <p className={`text-xs text-white/40 ${compact ? 'mt-3' : 'mt-6'}`}>
+        Page in progress.
       </p>
     </div>
   )

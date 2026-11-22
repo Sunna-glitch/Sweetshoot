@@ -1,12 +1,14 @@
 import { useState } from 'react'
-import { Link, Navigate, useNavigate } from 'react-router-dom'
+import { Navigate, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/authContext.js'
 import AuthLayout from '../components/AuthLayout.jsx'
 import AuthProviders from '../components/AuthProviders.jsx'
+import { useWaveNavigate } from '../components/waveContext.js'
 
 export default function RegisterPage() {
   const { isAuthenticated, register } = useAuth()
   const navigate = useNavigate()
+  const waveNavigate = useWaveNavigate()
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -32,6 +34,7 @@ export default function RegisterPage() {
   return (
     <AuthLayout
       title="Crear cuenta"
+      compact
       heroTitle={
         <>
           Únete a
@@ -41,35 +44,37 @@ export default function RegisterPage() {
       }
       heroText="Crea tu cuenta en un minuto y empieza a reservar tu comida favorita."
     >
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <div>
-          <label htmlFor="name" className="auth-label">
-            Nombre
-          </label>
-          <input
-            id="name"
-            type="text"
-            autoComplete="name"
-            required
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-            className="auth-field"
-          />
-        </div>
+      <form onSubmit={handleSubmit} className="space-y-3">
+        <div className="grid gap-3 sm:grid-cols-2">
+          <div>
+            <label htmlFor="name" className="auth-label">
+              Nombre
+            </label>
+            <input
+              id="name"
+              type="text"
+              autoComplete="name"
+              required
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+              className="auth-field"
+            />
+          </div>
 
-        <div>
-          <label htmlFor="email" className="auth-label">
-            Correo electrónico
-          </label>
-          <input
-            id="email"
-            type="email"
-            autoComplete="email"
-            required
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-            className="auth-field"
-          />
+          <div>
+            <label htmlFor="email" className="auth-label">
+              Correo electrónico
+            </label>
+            <input
+              id="email"
+              type="email"
+              autoComplete="email"
+              required
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              className="auth-field"
+            />
+          </div>
         </div>
 
         <div>
@@ -99,17 +104,18 @@ export default function RegisterPage() {
         </button>
       </form>
 
-      <p className="mt-5 text-sm text-white/75">
+      <p className="mt-4 text-sm text-white/75">
         ¿Ya tienes cuenta?{' '}
-        <Link
-          to="/login"
+        <button
+          type="button"
+          onClick={() => waveNavigate('/login', 'down')}
           className="text-white underline underline-offset-4 hover:text-white/80"
         >
           Inicia sesión
-        </Link>
+        </button>
       </p>
 
-      <AuthProviders />
+      <AuthProviders compact />
     </AuthLayout>
   )
 }

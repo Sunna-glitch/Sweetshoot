@@ -6,7 +6,7 @@ export default function HomePage() {
   const isSeller = user.role === 'seller'
 
   return (
-    <div className="min-h-svh border-t-4 border-navy">
+    <div className="min-h-svh border-t-4 border-navy bg-white">
       <header className="border-b border-line">
         <div className="mx-auto flex max-w-4xl items-center justify-between px-6 py-4">
           <Logo />
