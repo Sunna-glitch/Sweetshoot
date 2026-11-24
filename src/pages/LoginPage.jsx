@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/authContext.js'
 import AuthLayout from '../components/AuthLayout.jsx'
-import { SLOGAN } from '../constants/copy.js'
 import AuthProviders from '../components/AuthProviders.jsx'
 import { useWaveNavigate } from '../components/waveContext.js'
 
@@ -36,34 +35,64 @@ export default function LoginPage() {
   return (
     <AuthLayout
       title="Iniciar sesión"
+      subtitle="Por favor, ingresa tus credenciales"
       heroTitle={
         <>
-          Bienvenido
+          Bien<span className="text-pink-bright">venido</span>
         </>
       }
-      heroText={SLOGAN}
+      heroText="Ingresa a tu cuenta para continuar"
     >
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-5">
         <div>
-          <label htmlFor="email" className="auth-label">
+          <label htmlFor="email" className="sr-only">
             Correo electrónico
           </label>
-          <input
-            id="email"
-            type="email"
-            autoComplete="email"
-            required
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-            className="auth-field"
-          />
+          <div className="relative">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="pointer-events-none absolute left-3.5 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-brown/40"
+              aria-hidden="true"
+            >
+              <rect x="3" y="5" width="18" height="14" rx="2" />
+              <path d="m3.5 7 8.5 6 8.5-6" />
+            </svg>
+            <input
+              id="email"
+              type="email"
+              autoComplete="email"
+              required
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              placeholder="Correo electrónico"
+              className="auth-field pl-11"
+            />
+          </div>
         </div>
 
         <div>
-          <label htmlFor="password" className="auth-label">
+          <label htmlFor="password" className="sr-only">
             Contraseña
           </label>
           <div className="relative">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="pointer-events-none absolute left-3.5 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-brown/40"
+              aria-hidden="true"
+            >
+              <rect x="4.5" y="10" width="15" height="10" rx="2" />
+              <path d="M8 10V7a4 4 0 0 1 8 0v3" />
+            </svg>
             <input
               id="password"
               type={showPassword ? 'text' : 'password'}
@@ -71,13 +100,14 @@ export default function LoginPage() {
               required
               value={password}
               onChange={(event) => setPassword(event.target.value)}
-              className="auth-field pr-10"
+              placeholder="Contraseña"
+              className="auth-field pl-11 pr-11"
             />
             <button
               type="button"
               onClick={() => setShowPassword((visible) => !visible)}
               aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
-              className="absolute inset-y-0 right-0 flex items-center px-3 text-muted transition-colors hover:text-ink"
+              className="absolute inset-y-0 right-0 flex items-center px-3.5 text-brown/40 transition-colors hover:text-brown"
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -87,10 +117,10 @@ export default function LoginPage() {
                 strokeWidth="1.8"
                 strokeLinecap="round"
                 strokeLinejoin="round"
-                className="h-4 w-4"
+                className="h-[18px] w-[18px]"
                 aria-hidden="true"
               >
-                {showPassword ? (
+                {!showPassword ? (
                   <>
                     <path d="m3 3 18 18" />
                     <path d="M10.6 10.6a3 3 0 0 0 4.2 4.2" />
@@ -113,17 +143,31 @@ export default function LoginPage() {
           </p>
         )}
 
-        <button type="submit" className="btn-red">
+        <button type="submit" className="btn-red w-full">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="h-[18px] w-[18px]"
+            aria-hidden="true"
+          >
+            <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
+            <path d="m10 17 5-5-5-5" />
+            <path d="M15 12H3" />
+          </svg>
           Entrar
         </button>
       </form>
 
-      <p className="mt-5 text-sm text-brown/70">
+      <p className="mt-5 text-center text-sm text-brown/60 sm:mt-6">
         ¿No tienes cuenta?{' '}
         <button
           type="button"
           onClick={() => waveNavigate('/registro', 'up')}
-          className="text-pink-strong underline underline-offset-4 hover:text-pink-dark"
+          className="font-semibold text-pink-vivid underline underline-offset-4"
         >
           Regístrate
         </button>

@@ -2,12 +2,16 @@
 
 @theme {
   --font-sans: "Outfit", ui-sans-serif, system-ui, sans-serif;
+  --font-script: "Caveat", ui-rounded, cursive;
 
   --color-brown: #634036;
   --color-brown-dark: #4a2f27;
   --color-pink: #f4a3b8;
   --color-pink-strong: #d9728f;
   --color-pink-dark: #c25f7c;
+  --color-pink-vivid: #e75a83;
+  --color-pink-vivid-dark: #d24a72;
+  --color-pink-bright: #ef7095;
   --color-cream: #f2dfc7;
   --color-cream-soft: #eed7bb;
 
@@ -31,35 +35,35 @@ body {
 
 @layer components {
   .field {
-    @apply w-full border border-line bg-white px-3 py-2.5 text-sm text-brown outline-none transition-colors placeholder:text-muted/70 focus:border-pink-strong;
+    @apply w-full rounded-lg border border-line bg-white px-3 py-3 text-sm text-brown outline-none transition-colors placeholder:text-muted/70 focus:border-pink-strong;
   }
 
   .btn-primary {
-    @apply w-full bg-pink-strong px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-pink-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-strong;
+    @apply inline-flex w-full items-center justify-center gap-2 rounded-lg bg-pink-strong px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-pink-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-strong;
   }
 
   .btn-outline {
-    @apply flex w-full items-center justify-center gap-2 border border-line bg-white px-4 py-2.5 text-sm text-brown transition-colors hover:border-pink-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-strong;
+    @apply flex w-full items-center justify-center gap-2 rounded-lg border border-line bg-white px-4 py-3 text-sm text-brown transition-colors hover:border-pink-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-strong;
   }
 
   .auth-label {
-    @apply mb-1.5 block text-sm text-brown/90;
+    @apply mb-1.5 block text-[11px] font-medium uppercase tracking-[0.12em] text-brown/55;
   }
 
   .auth-field {
-    @apply w-full border border-line bg-white px-3 py-2.5 text-sm text-brown outline-none transition-colors placeholder:text-muted/70 focus:border-pink-strong;
+    @apply w-full rounded-[10px] border border-line bg-white px-3.5 py-3.5 text-[15px] text-brown outline-none transition-colors placeholder:text-muted/70 focus:border-pink-vivid focus:ring-2 focus:ring-pink-vivid/15;
   }
 
   .btn-red {
-    @apply bg-pink-strong px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-pink-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-strong;
+    @apply inline-flex items-center justify-center gap-2 rounded-[10px] bg-pink-vivid px-5 py-3.5 text-[15px] font-semibold text-white shadow-[0_18px_30px_-20px_rgba(231,90,131,0.95)] transition-colors hover:bg-pink-vivid-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-vivid;
   }
 
   .btn-ghost {
-    @apply flex w-full items-center justify-center gap-2 border border-brown/20 px-3 py-2.5 text-sm text-brown transition-colors hover:border-pink-strong hover:bg-pink/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-strong;
+    @apply flex w-full min-w-0 items-center justify-center gap-1 rounded-[10px] border border-line bg-white px-2 py-3 text-[12px] font-medium text-brown transition-colors hover:border-pink-vivid hover:bg-pink/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-vivid sm:gap-2 sm:px-3 sm:py-3.5 sm:text-sm;
   }
 
   .auth-error {
-    @apply border-l-2 border-pink-strong pl-3 text-xs text-pink-dark;
+    @apply rounded-md border-l-2 border-pink-strong bg-pink/10 px-3 py-2 text-xs text-pink-dark;
   }
 
   .link {
@@ -67,7 +71,7 @@ body {
   }
 
   .alert-error {
-    @apply border-l-2 border-pink-strong pl-3 text-xs text-pink-dark;
+    @apply rounded-md border-l-2 border-pink-strong bg-pink/10 px-3 py-2 text-xs text-pink-dark;
   }
 }
 
@@ -194,6 +198,56 @@ body {
   }
   to {
     transform: translateY(200%);
+  }
+}
+
+@media (min-width: 1024px) {
+  .auth-brand {
+    view-transition-name: auth-brand;
+  }
+
+  .auth-form {
+    view-transition-name: auth-form;
+  }
+
+  /* The panel swap handles the entrance on desktop, so the card must not
+     animate on its own: a running entry animation would be captured
+     mid-flight by the view transition snapshots. */
+  .auth-enter {
+    animation: none;
+  }
+}
+
+::view-transition-group(auth-brand),
+::view-transition-group(auth-form) {
+  animation-duration: 0.55s;
+  animation-timing-function: cubic-bezier(0.33, 1, 0.68, 1);
+}
+
+::view-transition-old(auth-brand),
+::view-transition-old(auth-form) {
+  animation: vt-panel-out 0.34s ease-in both;
+}
+
+::view-transition-new(auth-brand),
+::view-transition-new(auth-form) {
+  animation: vt-panel-in 0.46s cubic-bezier(0.22, 1, 0.36, 1) 0.09s both;
+}
+
+/* Opacity-only crossfade: scaling the snapshots exposes the cream page
+   background around the brown panel, which reads as an unwanted frame. */
+@keyframes vt-panel-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes vt-panel-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
   }
 }
 

@@ -41,20 +41,20 @@ export default function AuthProviders({ compact = false }) {
   }
 
   return (
-    <div
-      className={`border-t border-brown/15 ${
-        compact ? 'mt-5 pt-4' : 'mt-8 pt-6'
-      }`}
-    >
-      <p className="text-xs text-brown/60">O entra con</p>
+    <div className={compact ? 'mt-5 sm:mt-6' : 'mt-6 sm:mt-7'}>
+      <div className="flex items-center gap-3">
+        <span aria-hidden="true" className="h-px flex-1 bg-line" />
+        <span className="text-[11px] text-brown/45">O continúa con</span>
+        <span aria-hidden="true" className="h-px flex-1 bg-line" />
+      </div>
 
-      <div className={`grid grid-cols-3 gap-2 ${compact ? 'mt-2' : 'mt-3'}`}>
+      <div className="mt-4 grid grid-cols-3 gap-2.5 sm:gap-3">
         <button
           type="button"
           onClick={() => loginWithProvider('google')}
           className="btn-ghost"
         >
-          <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden="true">
+          <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" aria-hidden="true">
             <path
               fill="#4285F4"
               d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
@@ -80,7 +80,7 @@ export default function AuthProviders({ compact = false }) {
           onClick={() => loginWithProvider('apple')}
           className="btn-ghost"
         >
-          <svg viewBox="0 0 24 24" className="h-4 w-4 fill-current" aria-hidden="true">
+          <svg viewBox="0 0 24 24" className="h-[18px] w-[18px] fill-current" aria-hidden="true">
             <path d="M17.05 12.536c-.03-3.127 2.55-4.64 2.667-4.711-1.454-2.128-3.72-2.42-4.523-2.45-1.925-.197-3.757 1.133-4.734 1.133-.977 0-2.484-1.105-4.086-1.075-2.1.03-4.042 1.22-5.124 3.099-2.186 3.79-.56 9.386 1.57 12.446 1.04 1.503 2.278 3.188 3.904 3.128 1.567-.06 2.16-1.013 4.056-1.013 1.896 0 2.429 1.013 4.086.983 1.688-.03 2.758-1.534 3.79-3.043 1.192-1.735 1.683-3.418 1.711-3.507-.038-.015-3.284-1.26-3.317-4.99zM14.15 3.733c.864-1.046 1.446-2.499 1.287-3.948-1.246.05-2.756.83-3.65 1.876-.802.927-1.504 2.408-1.316 3.826 1.39.107 2.812-.706 3.679-1.754z" />
           </svg>
           Apple
@@ -98,7 +98,7 @@ export default function AuthProviders({ compact = false }) {
             strokeWidth="1.8"
             strokeLinecap="round"
             strokeLinejoin="round"
-            className="h-4 w-4"
+            className="h-[18px] w-[18px]"
             aria-hidden="true"
           >
             <rect x="6" y="2" width="12" height="20" rx="1" />
@@ -146,10 +146,6 @@ export default function AuthProviders({ compact = false }) {
           )}
         </form>
       )}
-
-      <p className={`text-xs text-brown/50 ${compact ? 'mt-3' : 'mt-6'}`}>
-        Page in progress.
-      </p>
     </div>
   )
 }

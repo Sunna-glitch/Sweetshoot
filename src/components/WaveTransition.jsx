@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
 import { WaveContext } from './waveContext.js'
 
@@ -7,24 +8,65 @@ const TOP_WAVE =
 const BOTTOM_WAVE =
   'M-10,-60 L110,-60 L110,180 C90,192 70,168 50,180 C30,192 10,168 -10,180 Z'
 
+function supportsPanelSwap() {
+  if (typeof window === 'undefined' || typeof document === 'undefined') {
+    return false
+  }
+
+  return (
+    window.matchMedia('(min-width: 1024px)').matches &&
+    typeof document.startViewTransition === 'function'
+  )
+}
+
 export function WaveTransitionProvider({ children }) {
   const navigate = useNavigate()
   const [phase, setPhase] = useState('idle')
   const [direction, setDirection] = useState('up')
   const timers = useRef([])
+  const swapping = useRef(false)
 
   useEffect(() => () => timers.current.forEach(clearTimeout), [])
 
   const go = useCallback(
     (to, dir = 'up') => {
-      if (phase !== 'idle') return
+      if (phase !== 'idle' || swapping.current) return
 
-      const reducedMotion =
-        typeof window !== 'undefined' &&
-        window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      const reducedMotion = window.matchMedia(
+        '(prefers-reduced-motion: reduce)',
+      ).matches
 
       if (reducedMotion) {
         navigate(to)
+        return
+      }
+
+      if (supportsPanelSwap()) {
+        swapping.current = true
+        let navigated = false
+
+        const navigateOnce = () => {
+          if (navigated) return
+          navigated = true
+          flushSync(() => navigate(to))
+        }
+
+        const transition = document.startViewTransition(navigateOnce)
+
+        const safety = setTimeout(() => {
+          if (!navigated) {
+            navigateOnce()
+            swapping.current = false
+          }
+        }, 160)
+
+        transition.finished
+          .catch(() => {})
+          .finally(() => {
+            clearTimeout(safety)
+            navigateOnce()
+            swapping.current = false
+          })
         return
       }
 
