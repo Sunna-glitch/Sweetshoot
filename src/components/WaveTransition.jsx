@@ -19,6 +19,15 @@ export function WaveTransitionProvider({ children }) {
     (to, dir = 'up') => {
       if (phase !== 'idle') return
 
+      const reducedMotion =
+        typeof window !== 'undefined' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+      if (reducedMotion) {
+        navigate(to)
+        return
+      }
+
       setDirection(dir)
       setPhase('cover')
 

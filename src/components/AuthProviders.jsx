@@ -42,11 +42,11 @@ export default function AuthProviders({ compact = false }) {
 
   return (
     <div
-      className={`border-t border-white/15 ${
+      className={`border-t border-brown/15 ${
         compact ? 'mt-5 pt-4' : 'mt-8 pt-6'
       }`}
     >
-      <p className="text-xs text-white/60">O entra con</p>
+      <p className="text-xs text-brown/60">O entra con</p>
 
       <div className={`grid grid-cols-3 gap-2 ${compact ? 'mt-2' : 'mt-3'}`}>
         <button
@@ -147,7 +147,7 @@ export default function AuthProviders({ compact = false }) {
         </form>
       )}
 
-      <p className={`text-xs text-white/40 ${compact ? 'mt-3' : 'mt-6'}`}>
+      <p className={`text-xs text-brown/50 ${compact ? 'mt-3' : 'mt-6'}`}>
         Page in progress.
       </p>
     </div>

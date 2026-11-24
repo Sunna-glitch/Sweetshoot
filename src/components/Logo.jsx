@@ -1,9 +1,9 @@
-export default function Logo({ inverted = false, className = '' }) {
+export default function Logo({ className = '' }) {
   return (
-    <span
-      className={`typewriter text-lg font-semibold tracking-tight ${inverted ? 'text-white' : 'text-navy'} ${className}`}
-    >
-      sweetshoot<span className="text-red">.</span>
-    </span>
+    <img
+      src="/logo.png"
+      alt="Sweetshot"
+      className={`object-contain ${className}`}
+    />
   )
 }
