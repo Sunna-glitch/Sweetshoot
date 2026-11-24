@@ -120,12 +120,12 @@ export default function LoginPage() {
         </button>
       </form>
 
-      <p className="mt-5 text-sm text-white/75">
+      <p className="mt-5 text-sm text-brown/70">
         ¿No tienes cuenta?{' '}
         <button
           type="button"
           onClick={() => waveNavigate('/registro', 'up')}
-          className="text-white underline underline-offset-4 hover:text-white/80"
+          className="text-pink-strong underline underline-offset-4 hover:text-pink-dark"
         >
           Regístrate
         </button>

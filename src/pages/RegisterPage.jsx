@@ -104,12 +104,12 @@ export default function RegisterPage() {
         </button>
       </form>
 
-      <p className="mt-4 text-sm text-white/75">
+      <p className="mt-4 text-sm text-brown/70">
         ¿Ya tienes cuenta?{' '}
         <button
           type="button"
           onClick={() => waveNavigate('/login', 'down')}
-          className="text-white underline underline-offset-4 hover:text-white/80"
+          className="text-pink-strong underline underline-offset-4 hover:text-pink-dark"
         >
           Inicia sesión
         </button>
