@@ -13,39 +13,46 @@ export default function RegisterPage() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
+  const [attempt, setAttempt] = useState(0)
+  const [busy, setBusy] = useState(false)
+  const [confirmEmail, setConfirmEmail] = useState('')
 
   if (isAuthenticated) {
     return <Navigate to="/" replace />
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault()
     setError('')
+    setBusy(true)
 
-    const result = register(name, email, password)
+    const result = await register(name, email, password)
+    setBusy(false)
 
-    if (result.ok) {
+    if (result.ok && result.needsConfirmation) {
+      setConfirmEmail(email.trim().toLowerCase())
+    } else if (result.ok) {
       navigate('/', { replace: true })
     } else {
       setError(result.error)
+      setAttempt((value) => value + 1)
     }
   }
 
   return (
-    <AuthLayout
-      title="Crear cuenta"
-      compact
-      heroTitle={
-        <>
-          Únete a
-          <br />
-          Sweetshoot
-        </>
-      }
-      heroText="Crea tu cuenta en un minuto y empieza a reservar tu comida favorita."
-    >
+    <AuthLayout title="Crea tu cuenta" subtitle="Solo te llevará un minuto.">
+      {confirmEmail ? (
+        <div role="status" className="border-l-2 border-fresa bg-white p-4 text-sm leading-relaxed">
+          <p className="font-semibold">Revisa tu correo</p>
+          <p className="mt-1 text-choco/80">
+            Te enviamos un enlace a <strong>{confirmEmail}</strong> para confirmar tu cuenta.
+            Después podrás iniciar sesión.
+          </p>
+        </div>
+      ) : (
+      <>
       <form onSubmit={handleSubmit} className="space-y-3">
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="space-y-3">
           <div>
             <label htmlFor="name" className="auth-label">
               Nombre
@@ -94,13 +101,13 @@ export default function RegisterPage() {
         </div>
 
         {error && (
-          <p role="alert" className="auth-error">
+          <p key={attempt} role="alert" className="auth-error shake">
             {error}
           </p>
         )}
 
-        <button type="submit" className="btn-red">
-          Crear cuenta
+        <button type="submit" disabled={busy} className="btn-red w-full disabled:opacity-60">
+          {busy ? 'Creando cuenta…' : 'Crear cuenta'}
         </button>
       </form>
 
@@ -116,6 +123,8 @@ export default function RegisterPage() {
       </p>
 
       <AuthProviders compact />
+      </>
+      )}
     </AuthLayout>
   )
 }

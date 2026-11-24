@@ -1,15 +1,20 @@
 import { useState } from 'react'
 import { useAuth } from '../auth/authContext.js'
 
-const MOCK_CODE = '123456'
+// Normaliza el teléfono a formato internacional (+código de país y número).
+function normalizePhone(value) {
+  const digits = value.replace(/[^\d+]/g, '')
+  return digits.startsWith('+') ? digits : `+${digits}`
+}
 
 export default function AuthProviders({ compact = false }) {
-  const { loginWithProvider } = useAuth()
+  const { loginWithProvider, sendPhoneCode, verifyPhoneCode } = useAuth()
   const [showPhone, setShowPhone] = useState(false)
   const [step, setStep] = useState('number')
   const [phone, setPhone] = useState('')
   const [code, setCode] = useState('')
   const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
 
   function openPhone() {
     setShowPhone(true)
@@ -19,25 +24,34 @@ export default function AuthProviders({ compact = false }) {
     setError('')
   }
 
-  function handlePhoneSubmit(event) {
+  async function handleProvider(provider) {
+    setError('')
+    const result = await loginWithProvider(provider)
+    if (!result.ok) setError(result.error)
+  }
+
+  async function handlePhoneSubmit(event) {
     event.preventDefault()
     setError('')
+    const fullPhone = normalizePhone(phone)
 
-    if (step === 'number') {
-      if (phone.trim().length < 8) {
-        setError('Ingresá un número de teléfono válido.')
-        return
-      }
+    if (fullPhone.replace(/\D/g, '').length < 10) {
+      setError('Escribe tu número con el código de país, por ejemplo +52 55 1234 5678.')
+      return
+    }
+
+    setBusy(true)
+    const result =
+      step === 'number'
+        ? await sendPhoneCode(fullPhone)
+        : await verifyPhoneCode(fullPhone, code.trim())
+    setBusy(false)
+
+    if (!result.ok) {
+      setError(result.error)
+    } else if (step === 'number') {
       setStep('code')
-      return
     }
-
-    if (code !== MOCK_CODE) {
-      setError(`Código incorrecto. El código de prueba es ${MOCK_CODE}.`)
-      return
-    }
-
-    loginWithProvider('phone', phone.trim())
   }
 
   return (
@@ -51,7 +65,7 @@ export default function AuthProviders({ compact = false }) {
       <div className={`grid grid-cols-3 gap-2 ${compact ? 'mt-2' : 'mt-3'}`}>
         <button
           type="button"
-          onClick={() => loginWithProvider('google')}
+          onClick={() => handleProvider('google')}
           className="btn-ghost"
         >
           <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden="true">
@@ -77,7 +91,7 @@ export default function AuthProviders({ compact = false }) {
 
         <button
           type="button"
-          onClick={() => loginWithProvider('apple')}
+          onClick={() => handleProvider('apple')}
           className="btn-ghost"
         >
           <svg viewBox="0 0 24 24" className="h-4 w-4 fill-current" aria-hidden="true">
@@ -126,30 +140,25 @@ export default function AuthProviders({ compact = false }) {
                 : setCode(event.target.value)
             }
             placeholder={
-              step === 'number' ? 'Número de teléfono' : 'Código de verificación'
+              step === 'number' ? '+52 55 1234 5678' : 'Código de 6 dígitos'
             }
             className="auth-field"
           />
           <button
             type="submit"
-            className="btn-red w-full"
+            disabled={busy}
+            className="btn-red w-full disabled:opacity-60"
           >
-            {step === 'number' ? 'Enviar código' : 'Verificar'}
+            {busy ? 'Un momento…' : step === 'number' ? 'Enviar código por SMS' : 'Verificar'}
           </button>
-          {error && (
-            <p
-              role="alert"
-              className="auth-error"
-            >
-              {error}
-            </p>
-          )}
         </form>
       )}
 
-      <p className={`text-xs text-brown/50 ${compact ? 'mt-3' : 'mt-6'}`}>
-        Page in progress.
-      </p>
+      {error && (
+        <p role="alert" className="auth-error mt-3">
+          {error}
+        </p>
+      )}
     </div>
   )
 }

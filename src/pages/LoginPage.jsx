@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/authContext.js'
 import AuthLayout from '../components/AuthLayout.jsx'
-import { SLOGAN } from '../constants/copy.js'
 import AuthProviders from '../components/AuthProviders.jsx'
 import { useWaveNavigate } from '../components/waveContext.js'
 
@@ -15,35 +14,32 @@ export default function LoginPage() {
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState('')
+  const [attempt, setAttempt] = useState(0)
+  const [busy, setBusy] = useState(false)
 
   if (isAuthenticated) {
     return <Navigate to="/" replace />
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault()
     setError('')
+    setBusy(true)
 
-    const result = login(email, password)
+    const result = await login(email, password)
+    setBusy(false)
 
     if (result.ok) {
       navigate(location.state?.from?.pathname || '/', { replace: true })
     } else {
       setError(result.error)
+      setAttempt((value) => value + 1)
     }
   }
 
   return (
-    <AuthLayout
-      title="Iniciar sesión"
-      heroTitle={
-        <>
-          Bienvenido
-        </>
-      }
-      heroText={SLOGAN}
-    >
-      <form onSubmit={handleSubmit} className="space-y-4">
+    <AuthLayout title="Iniciar sesión" subtitle="Entra para pedir tus postres.">
+      <form onSubmit={handleSubmit} className="space-y-3">
         <div>
           <label htmlFor="email" className="auth-label">
             Correo electrónico
@@ -108,17 +104,17 @@ export default function LoginPage() {
         </div>
 
         {error && (
-          <p role="alert" className="auth-error">
+          <p key={attempt} role="alert" className="auth-error shake">
             {error}
           </p>
         )}
 
-        <button type="submit" className="btn-red">
-          Entrar
+        <button type="submit" disabled={busy} className="btn-red w-full disabled:opacity-60">
+          {busy ? 'Entrando…' : 'Entrar'}
         </button>
       </form>
 
-      <p className="mt-5 text-sm text-brown/70">
+      <p className="mt-4 text-sm text-brown/70">
         ¿No tienes cuenta?{' '}
         <button
           type="button"
@@ -129,7 +125,7 @@ export default function LoginPage() {
         </button>
       </p>
 
-      <AuthProviders />
+      <AuthProviders compact />
     </AuthLayout>
   )
 }

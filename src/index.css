@@ -268,3 +268,200 @@ body {
     transform: scaleX(0);
   }
 }
+
+/* ---------- Login / registro ---------- */
+
+.marquee-up {
+  animation: marquee-up 45s linear infinite;
+}
+
+.marquee-down {
+  animation: marquee-up 55s linear infinite reverse;
+}
+
+.marquee-left {
+  animation: marquee-left 40s linear infinite;
+}
+
+@keyframes marquee-up {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-50%);
+  }
+}
+
+@keyframes marquee-left {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.rise {
+  animation: rise 0.65s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.logo-pop {
+  animation:
+    logo-pop 0.8s cubic-bezier(0.3, 1.4, 0.5, 1) both,
+    logo-bob 5s ease-in-out 0.8s infinite;
+}
+
+@keyframes logo-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6) rotate(-8deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes logo-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+.shake {
+  animation: shake 0.4s ease-in-out;
+}
+
+@keyframes shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-6px);
+  }
+  75% {
+    transform: translateX(6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-up,
+  .marquee-down,
+  .marquee-left,
+  .rise,
+  .logo-pop,
+  .shake {
+    animation: none;
+  }
+}
+
+/* Ola de chocolate del login */
+.choco-wave-front {
+  animation: choco-slide 9s linear infinite;
+}
+
+.choco-wave-back {
+  animation: choco-slide 14s linear infinite reverse;
+}
+
+@keyframes choco-slide {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.choco-rise {
+  animation: choco-rise 1.1s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes choco-rise {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: none;
+  }
+}
+
+/* Salpicaduras de chocolate del collage */
+.splash-jump {
+  bottom: 0;
+  opacity: 0;
+  animation: splash-jump 2.4s ease-out infinite;
+}
+
+.splash-drip {
+  top: 0;
+  opacity: 0;
+  animation: splash-drip 2.8s ease-in infinite;
+}
+
+@keyframes splash-jump {
+  0% {
+    transform: translateY(0) scale(0.4);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  45% {
+    transform: translateY(-26px) scale(1);
+  }
+  80% {
+    transform: translateY(0) scale(0.8);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(4px) scale(0.3);
+    opacity: 0;
+  }
+}
+
+@keyframes splash-drip {
+  0% {
+    transform: translateY(-4px) scaleY(0.6);
+    opacity: 0;
+  }
+  20% {
+    transform: translateY(0) scaleY(1.4);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(70px) scaleY(1);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .choco-wave-front,
+  .choco-wave-back,
+  .choco-rise,
+  .splash-jump,
+  .splash-drip {
+    animation: none;
+  }
+
+  .splash-jump,
+  .splash-drip {
+    display: none;
+  }
+}

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { PICKUP_OPTIONS, formatPrice } from '../../data/products.js'
+import { placeOrder } from '../../orders/api.js'
 import PinArt from './PinArt.jsx'
 
 const INTERVAL_MS = 10000
@@ -8,21 +9,40 @@ export default function ProductCarousel({ products }) {
   const [index, setIndex] = useState(0)
   const [paused, setPaused] = useState(false)
   const [pickup, setPickup] = useState(PICKUP_OPTIONS[0].id)
-  const [message, setMessage] = useState('')
+  const [message, setMessage] = useState(null)
+  const [quantity, setQuantity] = useState(1)
+  const [busy, setBusy] = useState(false)
 
   const count = products.length
   const current = products[Math.min(index, count - 1)]
 
   if (!current) return null
 
+  const soldOut = current.stock === 0
+  const maxQuantity = Math.max(1, current.stock)
+  const holdSlide = paused || busy || Boolean(message)
+
   function goTo(next) {
     setIndex((next + count) % count)
-    setMessage('')
+    setMessage(null)
+    setQuantity(1)
   }
 
-  function handlePay() {
-    const option = PICKUP_OPTIONS.find((item) => item.id === pickup)
-    setMessage(`${current.name} · ${option.label}. El pago llegará en la siguiente fase.`)
+  async function handleOrder() {
+    setBusy(true)
+    setMessage(null)
+    const result = await placeOrder([{ product_id: current.id, quantity }], pickup)
+    setBusy(false)
+
+    setMessage(
+      result.ok
+        ? {
+            type: 'ok',
+            text: `¡Listo! Tu pedido #${result.orderId} quedó reservado. Te avisaremos por correo cuando esté listo para recoger.`,
+          }
+        : { type: 'error', text: result.error },
+    )
+    if (result.ok) setQuantity(1)
   }
 
   return (
@@ -63,6 +83,9 @@ export default function ProductCarousel({ products }) {
         <div className="flex flex-col bg-crema p-6 md:p-8">
           <p className="text-xs font-medium uppercase tracking-wider text-fresa">Precio y compra</p>
           <p className="mt-2 text-3xl font-semibold text-choco">{formatPrice(current.price)}</p>
+          <p className="mt-1 text-xs text-choco/70">
+            {current.stock === 0 ? 'Agotado por ahora' : `Quedan ${current.stock}`}
+          </p>
 
           <fieldset className="mt-5">
             <legend className="sr-only">Modalidad</legend>
@@ -83,17 +106,54 @@ export default function ProductCarousel({ products }) {
             </div>
           </fieldset>
 
+          {!soldOut && (
+            <div className="mt-5 flex items-center gap-3">
+              <span className="text-sm text-choco">Cantidad</span>
+              <div className="flex items-center border border-crema-deep bg-white">
+                <button
+                  type="button"
+                  onClick={() => setQuantity((value) => Math.max(1, value - 1))}
+                  aria-label="Quitar uno"
+                  className="h-8 w-8 text-choco hover:bg-crema"
+                >
+                  −
+                </button>
+                <span aria-live="polite" className="w-8 text-center text-sm font-medium">
+                  {quantity}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setQuantity((value) => Math.min(maxQuantity, value + 1))}
+                  aria-label="Añadir uno"
+                  className="h-8 w-8 text-choco hover:bg-crema"
+                >
+                  +
+                </button>
+              </div>
+            </div>
+          )}
+
           <button
             type="button"
-            onClick={handlePay}
-            className="mt-6 bg-fresa px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-fresa-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fresa"
+            onClick={handleOrder}
+            disabled={soldOut || busy}
+            className="mt-6 bg-fresa px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-fresa-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fresa disabled:cursor-not-allowed disabled:bg-choco/30"
           >
-            Pagar
+            {soldOut ? 'Agotado' : busy ? 'Reservando…' : 'Reservar'}
           </button>
 
+          {!soldOut && !message && (
+            <p className="mt-2 text-xs text-choco/60">Pagas al recoger.</p>
+          )}
+
           {message && (
-            <p role="status" className="mt-3 text-xs text-fresa-dark">
-              {message}
+            <p
+              role="status"
+              className={`mt-3 text-xs leading-relaxed ${
+                message.type === 'error' ? 'text-fresa-dark' : 'text-choco'
+              }`}
+            >
+              {message.text}
             </p>
           )}
         </div>
@@ -108,7 +168,7 @@ export default function ProductCarousel({ products }) {
             onAnimationEnd={() => goTo(index + 1)}
             style={{ animationDuration: `${INTERVAL_MS}ms` }}
             className={`carousel-progress absolute inset-x-0 -top-px h-0.5 bg-fresa ${
-              paused ? 'is-paused' : ''
+              holdSlide ? 'is-paused' : ''
             }`}
           />
           <button

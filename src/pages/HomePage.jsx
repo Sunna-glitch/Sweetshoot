@@ -1,22 +1,19 @@
 import { useCallback, useState } from 'react'
 import { useAuth } from '../auth/authContext.js'
+import { useCatalog } from '../catalog/catalogContext.js'
 import BrandLogo from '../components/store/BrandLogo.jsx'
 import PinArt from '../components/store/PinArt.jsx'
 import ProductCarousel from '../components/store/ProductCarousel.jsx'
 import SideMenu from '../components/store/SideMenu.jsx'
 import { MENU_ITEMS } from '../data/menu.js'
-import {
-  DESSERTS,
-  FEATURED,
-  GROW_SERVICES,
-  PHOTOS,
-  PINS,
-  SERVICES,
-  formatPrice,
-} from '../data/products.js'
+import { GROW_SERVICES, SERVICES, formatPrice } from '../data/products.js'
 
 export default function HomePage() {
   const { user, logout } = useAuth()
+  const { products, siteImages } = useCatalog()
+  const featured = products.filter((product) => product.featured)
+  const desserts = products.filter((product) => product.category === 'postres')
+  const pins = products.filter((product) => product.category === 'pines')
   const [menuOpen, setMenuOpen] = useState(false)
   const [active, setActive] = useState('inicio')
 
@@ -78,13 +75,13 @@ export default function HomePage() {
 
         <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
           <h2 className="mb-6 text-3xl font-bold tracking-tight">Destacados</h2>
-          <ProductCarousel products={FEATURED} />
+          <ProductCarousel products={featured} />
         </section>
 
         <section
           id="postres"
           className="relative scroll-mt-16 bg-choco bg-cover bg-center text-white"
-          style={{ backgroundImage: `url(${PHOTOS.desserts})` }}
+          style={{ backgroundImage: `url(${siteImages.dessertsBand})` }}
         >
           <div aria-hidden="true" className="absolute inset-0 bg-choco/85" />
           <div className="relative mx-auto grid max-w-6xl gap-10 px-6 py-20 lg:grid-cols-[1fr_1.3fr] lg:gap-20">
@@ -95,7 +92,7 @@ export default function HomePage() {
               </p>
             </div>
             <ul className="divide-y divide-crema/20 border-y border-crema/20">
-              {DESSERTS.map((item) => (
+              {desserts.map((item) => (
                 <li key={item.id} className="flex items-center gap-4 py-4">
                   <img
                     src={item.image}
@@ -107,8 +104,11 @@ export default function HomePage() {
                     <p className="text-lg font-semibold">{item.name}</p>
                     <p className="mt-0.5 text-sm text-crema/70">{item.description}</p>
                   </div>
-                  <p className="shrink-0 text-lg font-semibold text-frosting">
+                  <p className="shrink-0 text-right text-lg font-semibold text-frosting">
                     {formatPrice(item.price)}
+                    {item.stock === 0 && (
+                      <span className="block text-xs font-medium text-crema/70">Agotado</span>
+                    )}
                   </p>
                 </li>
               ))}
@@ -125,13 +125,19 @@ export default function HomePage() {
               </p>
             </div>
             <ul className="grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3">
-              {PINS.map((pin) => (
+              {pins.map((pin) => (
                 <li key={pin.id}>
                   <div className="aspect-square">
-                    <PinArt color={pin.color} />
+                    {pin.image ? (
+                      <img src={pin.image} alt={pin.name} className="h-full w-full object-cover" />
+                    ) : (
+                      <PinArt color={pin.color} />
+                    )}
                   </div>
                   <p className="mt-3 font-medium">{pin.name}</p>
-                  <p className="text-sm text-fresa">{formatPrice(pin.price)}</p>
+                  <p className="text-sm text-fresa">
+                    {pin.stock === 0 ? 'Agotado' : formatPrice(pin.price)}
+                  </p>
                 </li>
               ))}
             </ul>

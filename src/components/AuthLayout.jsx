@@ -1,62 +1,104 @@
-import Logo from './Logo.jsx'
-import { SLOGAN } from '../constants/copy.js'
+import { useRef } from 'react'
+import logo from '../assets/logo-sweetshot.svg'
+import { useCatalog } from '../catalog/catalogContext.js'
+import ChocolateSplash from './ChocolateSplash.jsx'
+import ChocolateWave from './ChocolateWave.jsx'
+import useChocolateDip from './useChocolateDip.js'
+import { BRAND_NAME, BRAND_SLOGAN } from '../constants/brand.js'
 
-export default function AuthLayout({
-  heroTitle,
-  heroText,
-  title,
-  children,
-  compact = false,
-}) {
+function PhotoColumn({ photos, className }) {
+  // Las fotos se repiten dos veces para que el movimiento sea continuo.
   return (
-    <div className="min-h-svh bg-cream text-brown lg:grid lg:grid-cols-2">
-      <aside className="relative hidden flex-col justify-center bg-brown px-14 py-16 text-cream lg:flex xl:px-20">
-        <span className="inline-flex h-20 w-20 items-center justify-center rounded-full bg-cream">
-          <Logo className="h-12 w-auto" />
-        </span>
+    <div className="overflow-hidden">
+      <div className={`flex flex-col gap-3 ${className}`}>
+        {[...photos, ...photos].map((src, index) => (
+          <img
+            key={index}
+            src={src}
+            alt=""
+            data-dip
+            className="aspect-[4/5] w-full object-cover will-change-transform"
+          />
+        ))}
+      </div>
+    </div>
+  )
+}
 
-        <p className="mt-10 text-xs font-medium uppercase tracking-[0.3em] text-pink">
-          Sweetshot
+export default function AuthLayout({ title, subtitle, children }) {
+  const { siteImages } = useCatalog()
+  const collageRef = useRef(null)
+  const topWaveRef = useRef(null)
+  const bottomWaveRef = useRef(null)
+  useChocolateDip(collageRef, topWaveRef, bottomWaveRef)
+  const allPhotos = siteImages.loginCollage
+  // Reparte las fotos del collage en tres columnas.
+  const columns = [0, 1, 2].map((column) =>
+    allPhotos.filter((_, index) => index % 3 === column),
+  )
+
+  return (
+    <div className="min-h-svh bg-crema text-choco lg:grid lg:grid-cols-[1.1fr_1fr]">
+      <aside
+        ref={collageRef}
+        aria-hidden="true"
+        className="relative hidden h-svh overflow-hidden bg-choco lg:sticky lg:top-0 lg:block"
+      >
+        <div className="grid h-full grid-cols-3 gap-3 p-3">
+          <PhotoColumn photos={columns[0]} className="marquee-up" />
+          <PhotoColumn photos={columns[1]} className="marquee-down" />
+          <PhotoColumn photos={columns[2]} className="marquee-up" />
+        </div>
+
+        {/* Chocolate que gotea arriba: los postres se hunden y salen de él. */}
+        <div ref={topWaveRef} className="absolute inset-x-0 top-0 h-12 rotate-180">
+          <ChocolateWave className="absolute inset-0" />
+        </div>
+        <ChocolateSplash position="top" className="top-[30px]" />
+
+        {/* Chocolate abajo: los postres emergen y se sumergen. */}
+        <div ref={bottomWaveRef} className="absolute inset-x-0 bottom-0 h-20">
+          <ChocolateWave className="absolute inset-0" />
+        </div>
+        <ChocolateSplash position="bottom" className="bottom-[50px]" />
+
+        <p className="rise absolute bottom-3 left-6 right-6 text-sm font-semibold text-crema [animation-delay:700ms]">
+          Postres hechos en casa y pines de edición limitada.
         </p>
-
-        <h2
-          className={`mt-3 max-w-md font-semibold leading-[1.08] tracking-tight ${
-            compact ? 'text-4xl' : 'text-4xl xl:text-5xl'
-          }`}
-        >
-          {heroTitle}
-        </h2>
-
-        {heroText && (
-          <p className="mt-5 max-w-sm text-sm leading-relaxed text-cream/70">
-            {heroText}
-          </p>
-        )}
-
-        <span aria-hidden="true" className="mt-14 h-1 w-12 bg-pink" />
       </aside>
 
-      <div className="flex min-h-svh items-center justify-center px-6 py-10 sm:px-10">
-        <div className="w-full max-w-md">
-          <div className="auth-enter mb-8 flex flex-col items-center gap-3 text-center lg:hidden">
-            <Logo className="h-16 w-auto" />
-            <p className="text-[11px] uppercase tracking-[0.3em] text-brown/60">
-              {SLOGAN}
-            </p>
+      <main className="relative flex min-h-svh flex-col overflow-hidden">
+        <div aria-hidden="true" className="relative overflow-hidden bg-choco pb-6 pt-2 lg:hidden">
+          <div className="marquee-left flex w-max gap-2">
+            {[...allPhotos, ...allPhotos].map((src, index) => (
+              <img key={index} src={src} alt="" className="h-24 w-24 object-cover" />
+            ))}
           </div>
-
-          <section className="auth-enter auth-enter-delay-2 border border-line bg-white p-6 shadow-[0_28px_60px_-34px_rgba(99,64,54,0.55)] sm:p-8">
-            <h1
-              className={`mb-6 text-center font-semibold tracking-tight ${
-                compact ? 'text-2xl' : 'text-2xl sm:text-3xl'
-              }`}
-            >
-              {title}
-            </h1>
-            {children}
-          </section>
+          <ChocolateWave className="absolute inset-x-0 bottom-0 h-12" />
         </div>
-      </div>
+
+        <div className="flex flex-1 items-center justify-center px-6 py-6 sm:px-10">
+          <div className="w-full max-w-sm">
+            <div className="flex items-center gap-4">
+              <img src={logo} alt="" className="logo-pop h-16 w-auto shrink-0" />
+              <div>
+                <p className="rise text-3xl leading-none tracking-tight [animation-delay:150ms]">
+                  {BRAND_NAME}
+                </p>
+                <p className="rise mt-2 text-xs tracking-[0.25em] text-fresa [animation-delay:250ms]">
+                  {BRAND_SLOGAN}
+                </p>
+              </div>
+            </div>
+
+            <div className="rise mt-7 [animation-delay:380ms]">
+              <h1 className="text-2xl font-bold tracking-tight">{title}</h1>
+              {subtitle && <p className="mt-1 text-sm text-choco/70">{subtitle}</p>}
+              <div className="mt-5">{children}</div>
+            </div>
+          </div>
+        </div>
+      </main>
     </div>
   )
 }

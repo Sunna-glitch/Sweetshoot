@@ -22,3 +22,8 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Claves locales (nunca subir)
+.env
+.env.*
+!.env.example
