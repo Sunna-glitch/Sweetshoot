@@ -39,8 +39,6 @@ export default function LoginPage() {
       heroTitle={
         <>
           Bienvenido
-          <br />
-          de nuevo
         </>
       }
       heroText={SLOGAN}
