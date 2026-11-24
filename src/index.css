@@ -9,6 +9,15 @@
   --color-red: #c8282e;
   --color-line: #e3e6ec;
   --color-muted: #6b7280;
+
+  /* Interior de la tienda: paleta de marca Sweetshot */
+  --color-frosting: #f4a3b8;
+  --color-fresa: #d9728f;
+  --color-fresa-dark: #c25a78;
+  --color-choco: #5b3a2e;
+  --color-choco-dark: #462c22;
+  --color-crema: #fff1e0;
+  --color-crema-deep: #f1dcc3;
 }
 
 html,
@@ -270,5 +279,49 @@ body {
   .welcome-ripple.is-active,
   .auth-enter {
     animation-duration: 0.01ms;
+  }
+}
+
+/* ---------- Tienda ---------- */
+
+.fade-in {
+  animation: fade-in 0.4s ease-out both;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.carousel-progress {
+  transform-origin: left;
+  animation: carousel-progress linear forwards;
+}
+
+.carousel-progress.is-paused {
+  animation-play-state: paused;
+}
+
+@keyframes carousel-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fade-in {
+    animation: none;
+  }
+
+  .carousel-progress {
+    animation: none;
+    transform: scaleX(0);
   }
 }
