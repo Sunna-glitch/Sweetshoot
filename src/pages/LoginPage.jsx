@@ -14,21 +14,26 @@ export default function LoginPage() {
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState('')
+  const [attempt, setAttempt] = useState(0)
+  const [busy, setBusy] = useState(false)
 
   if (isAuthenticated) {
     return <Navigate to="/" replace />
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault()
     setError('')
+    setBusy(true)
 
-    const result = login(email, password)
+    const result = await login(email, password)
+    setBusy(false)
 
     if (result.ok) {
       navigate(location.state?.from?.pathname || '/', { replace: true })
     } else {
       setError(result.error)
+      setAttempt((value) => value + 1)
     }
   }
 
@@ -138,12 +143,12 @@ export default function LoginPage() {
         </div>
 
         {error && (
-          <p role="alert" className="auth-error">
+          <p key={attempt} role="alert" className="auth-error shake">
             {error}
           </p>
         )}
 
-        <button type="submit" className="btn-red w-full">
+        <button type="submit" disabled={busy} className="btn-red w-full disabled:opacity-60">
           <svg
             viewBox="0 0 24 24"
             fill="none"
@@ -158,11 +163,11 @@ export default function LoginPage() {
             <path d="m10 17 5-5-5-5" />
             <path d="M15 12H3" />
           </svg>
-          Entrar
+          {busy ? 'Entrando…' : 'Entrar'}
         </button>
       </form>
 
-      <p className="mt-5 text-center text-sm text-brown/60 sm:mt-6">
+      <p className="mt-4 text-sm text-brown/70">
         ¿No tienes cuenta?{' '}
         <button
           type="button"
@@ -173,7 +178,7 @@ export default function LoginPage() {
         </button>
       </p>
 
-      <AuthProviders />
+      <AuthProviders compact />
     </AuthLayout>
   )
 }

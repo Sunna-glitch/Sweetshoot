@@ -1,44 +1,193 @@
+import { useCallback, useState } from 'react'
 import { useAuth } from '../auth/authContext.js'
-import Logo from '../components/Logo.jsx'
+import { useCatalog } from '../catalog/catalogContext.js'
+import BrandLogo from '../components/store/BrandLogo.jsx'
+import PinArt from '../components/store/PinArt.jsx'
+import ProductCarousel from '../components/store/ProductCarousel.jsx'
+import SideMenu from '../components/store/SideMenu.jsx'
+import { MENU_ITEMS } from '../data/menu.js'
+import { GROW_SERVICES, SERVICES, formatPrice } from '../data/products.js'
 
 export default function HomePage() {
   const { user, logout } = useAuth()
-  const isSeller = user.role === 'seller'
+  const { products, siteImages } = useCatalog()
+  const featured = products.filter((product) => product.featured)
+  const desserts = products.filter((product) => product.category === 'postres')
+  const pins = products.filter((product) => product.category === 'pines')
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [active, setActive] = useState('inicio')
+
+  const closeMenu = useCallback(() => setMenuOpen(false), [])
+
+  function goToSection(id) {
+    const item = MENU_ITEMS.find((entry) => entry.id === id)
+    setActive(id)
+    setMenuOpen(false)
+    document
+      .getElementById(item?.target ?? id)
+      ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
 
   return (
-    <div className="min-h-svh border-t-4 border-pink-strong bg-cream">
-      <header className="border-b border-line">
-        <div className="mx-auto flex max-w-4xl items-center justify-between px-6 py-4">
-          <Logo className="h-10 w-auto" />
+    <div className="min-h-svh bg-white text-choco">
+      <header className="sticky top-0 z-30 border-b border-crema-deep bg-white">
+        <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-2.5 sm:px-6">
           <button
             type="button"
-            onClick={logout}
-            className="text-sm text-muted transition-colors hover:text-pink-strong"
+            onClick={() => setMenuOpen(true)}
+            aria-label="Abrir menú"
+            aria-expanded={menuOpen}
+            aria-controls="side-menu"
+            className="flex h-10 w-10 items-center justify-center text-choco transition-colors hover:bg-crema"
           >
-            Cerrar sesión
+            <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+              <path d="M4 7h16M4 12h16M4 17h16" />
+            </svg>
+          </button>
+          <button type="button" onClick={() => goToSection('inicio')} aria-label="Ir al inicio">
+            <BrandLogo />
           </button>
         </div>
       </header>
 
-      <main className="mx-auto max-w-4xl px-6 py-14">
-        <p className="text-sm text-muted">
-          {isSeller ? 'Vendedor' : 'Comprador'}
-          {user.email && (
-            <>
-              <span className="mx-2 text-line">/</span>
-              {user.email}
-            </>
-          )}
-        </p>
-        <h1 className="mt-2 text-3xl font-semibold tracking-tight text-ink">
-          Hola, {user.name}<span className="text-red">.</span>
-        </h1>
-        <p className="mt-4 max-w-md text-sm leading-relaxed text-muted">
-          {isSeller
-            ? 'Aquí verás los pedidos que entren y podrás marcarlos como listos.'
-            : 'Aquí verás el menú de comida y pines para hacer tu reserva.'}
-        </p>
+      <SideMenu
+        open={menuOpen}
+        active={active}
+        onSelect={goToSection}
+        onClose={closeMenu}
+        user={user}
+        onLogout={logout}
+      />
+
+      <main>
+        <section id="inicio" className="scroll-mt-16 bg-crema">
+          <div className="mx-auto flex max-w-6xl flex-col items-center px-6 py-16 sm:py-24">
+            <BrandLogo variant="stacked" />
+            <button
+              type="button"
+              onClick={() => goToSection('postres')}
+              className="mt-10 bg-choco px-7 py-3 text-sm font-medium text-white transition-colors hover:bg-choco-dark"
+            >
+              Ver postres
+            </button>
+          </div>
+        </section>
+
+        <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
+          <h2 className="mb-6 text-3xl font-bold tracking-tight">Destacados</h2>
+          <ProductCarousel products={featured} />
+        </section>
+
+        <section
+          id="postres"
+          className="relative scroll-mt-16 bg-choco bg-cover bg-center text-white"
+          style={{ backgroundImage: `url(${siteImages.dessertsBand})` }}
+        >
+          <div aria-hidden="true" className="absolute inset-0 bg-choco/85" />
+          <div className="relative mx-auto grid max-w-6xl gap-10 px-6 py-20 lg:grid-cols-[1fr_1.3fr] lg:gap-20">
+            <div>
+              <h2 className="text-5xl font-bold leading-none tracking-tight sm:text-6xl">Postres</h2>
+              <p className="mt-5 max-w-xs text-sm leading-relaxed text-crema/80">
+                Hechos en casa. Reserva el tuyo y te avisamos cuando esté listo.
+              </p>
+            </div>
+            <ul className="divide-y divide-crema/20 border-y border-crema/20">
+              {desserts.map((item) => (
+                <li key={item.id} className="flex items-center gap-4 py-4">
+                  <img
+                    src={item.image}
+                    alt=""
+                    className="h-16 w-16 shrink-0 object-cover"
+                    loading="lazy"
+                  />
+                  <div className="min-w-0 flex-1">
+                    <p className="text-lg font-semibold">{item.name}</p>
+                    <p className="mt-0.5 text-sm text-crema/70">{item.description}</p>
+                  </div>
+                  <p className="shrink-0 text-right text-lg font-semibold text-frosting">
+                    {formatPrice(item.price)}
+                    {item.stock === 0 && (
+                      <span className="block text-xs font-medium text-crema/70">Agotado</span>
+                    )}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        <section id="pines" className="scroll-mt-16 bg-crema">
+          <div className="mx-auto grid max-w-6xl gap-10 px-6 py-20 lg:grid-cols-[1fr_2fr] lg:gap-20">
+            <div>
+              <h2 className="text-5xl font-bold leading-none tracking-tight sm:text-6xl">Pines</h2>
+              <p className="mt-5 max-w-xs text-sm leading-relaxed text-choco/70">
+                Diseños propios en edición limitada.
+              </p>
+            </div>
+            <ul className="grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3">
+              {pins.map((pin) => (
+                <li key={pin.id}>
+                  <div className="aspect-square">
+                    {pin.image ? (
+                      <img src={pin.image} alt={pin.name} className="h-full w-full object-cover" />
+                    ) : (
+                      <PinArt color={pin.color} />
+                    )}
+                  </div>
+                  <p className="mt-3 font-medium">{pin.name}</p>
+                  <p className="text-sm text-fresa">
+                    {pin.stock === 0 ? 'Agotado' : formatPrice(pin.price)}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        <section id="servicios" className="scroll-mt-16">
+          <div className="mx-auto max-w-6xl px-6 py-20">
+            <h2 className="text-5xl font-bold leading-none tracking-tight sm:text-6xl">Servicios</h2>
+            <ul className="mt-10 grid border-t border-crema-deep sm:grid-cols-3">
+              {SERVICES.map((service) => (
+                <li
+                  key={service.id}
+                  className="border-b border-crema-deep py-6 sm:border-b-0 sm:border-r sm:px-6 sm:first:pl-0 sm:last:border-r-0"
+                >
+                  <p className="text-lg font-semibold">{service.name}</p>
+                  <p className="mt-1 text-sm text-choco/70">{service.text}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        <section id="crecer" className="scroll-mt-16 bg-fresa text-white">
+          <div className="mx-auto grid max-w-6xl gap-10 px-6 py-20 lg:grid-cols-[1fr_1.3fr] lg:gap-20">
+            <div>
+              <h2 className="text-5xl font-bold leading-none tracking-tight sm:text-6xl">
+                ¿Quieres crecer?
+              </h2>
+              <p className="mt-5 max-w-sm text-sm leading-relaxed text-white/85">
+                Un espacio para apoyar a emprendedores, con costo adicional.
+              </p>
+            </div>
+            <ul className="divide-y divide-white/30 border-y border-white/30">
+              {GROW_SERVICES.map((service) => (
+                <li key={service} className="py-5 text-lg font-medium">
+                  {service}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
       </main>
+
+      <footer className="bg-crema">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-6">
+          <BrandLogo />
+          <span className="text-xs text-choco/60">© Sweetshot · {user.name}</span>
+        </div>
+      </footer>
     </div>
   )
 }

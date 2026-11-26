@@ -1,146 +1,121 @@
-import { useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { friendlyError, supabase } from '../lib/supabase.js'
 import { AuthContext } from './authContext.js'
 
-const SESSION_KEY = 'sweetshoot:session'
-const USERS_KEY = 'sweetshoot:users'
+// Cuentas reales con Supabase Auth. El rol (buyer / seller / admin) vive en la
+// tabla "profiles" y solo se cambia desde el panel de Supabase.
 
-const DEFAULT_USERS = [
-  {
-    id: 1,
-    name: 'Comprador demo',
-    email: 'comprador@sweetshoot.com',
-    password: '123456',
-    role: 'buyer',
-  },
-  {
-    id: 2,
-    name: 'Vendedor demo',
-    email: 'vendedor@sweetshoot.com',
-    password: '123456',
-    role: 'seller',
-  },
-]
+async function loadProfile(authUser) {
+  const { data } = await supabase
+    .from('profiles')
+    .select('name, email, role')
+    .eq('id', authUser.id)
+    .maybeSingle()
 
-function readJSON(key, fallback) {
-  try {
-    const saved = localStorage.getItem(key)
-    return saved ? JSON.parse(saved) : fallback
-  } catch {
-    return fallback
-  }
-}
-
-function saveSession(user) {
-  localStorage.setItem(SESSION_KEY, JSON.stringify(user))
-}
-
-function publicUser(user) {
   return {
-    id: user.id,
-    name: user.name,
-    email: user.email,
-    role: user.role,
-    ...(user.provider ? { provider: user.provider } : {}),
-    ...(user.phone ? { phone: user.phone } : {}),
+    id: authUser.id,
+    email: data?.email ?? authUser.email ?? '',
+    name:
+      data?.name ||
+      authUser.user_metadata?.name ||
+      authUser.user_metadata?.full_name ||
+      authUser.email?.split('@')[0] ||
+      authUser.phone ||
+      'Cliente',
+    role: data?.role ?? 'buyer',
+    phone: authUser.phone || undefined,
   }
 }
 
 export default function AuthProvider({ children }) {
-  const [user, setUser] = useState(() => readJSON(SESSION_KEY, null))
+  const [user, setUser] = useState(null)
+  const [loading, setLoading] = useState(true)
 
-  function login(email, password) {
-    const users = readJSON(USERS_KEY, DEFAULT_USERS)
-    const found = users.find(
-      (candidate) =>
-        candidate.email === email.trim().toLowerCase() &&
-        candidate.password === password,
-    )
+  useEffect(() => {
+    let active = true
 
-    if (!found) {
-      return { ok: false, error: 'Correo o contraseña incorrectos.' }
-    }
-
-    const sessionUser = publicUser(found)
-    saveSession(sessionUser)
-    setUser(sessionUser)
-    return { ok: true }
-  }
-
-  function register(name, email, password) {
-    const users = readJSON(USERS_KEY, DEFAULT_USERS)
-    const normalizedEmail = email.trim().toLowerCase()
-
-    if (users.some((candidate) => candidate.email === normalizedEmail)) {
-      return { ok: false, error: 'Ese correo ya está registrado.' }
-    }
-
-    const newUser = {
-      id: Date.now(),
-      name: name.trim(),
-      email: normalizedEmail,
-      password,
-      role: 'buyer',
-    }
-
-    localStorage.setItem(USERS_KEY, JSON.stringify([...users, newUser]))
-
-    const sessionUser = publicUser(newUser)
-    saveSession(sessionUser)
-    setUser(sessionUser)
-    return { ok: true }
-  }
-
-  function loginWithProvider(provider, identifier) {
-    const users = readJSON(USERS_KEY, DEFAULT_USERS)
-    const email =
-      provider === 'phone' ? '' : `${provider}.user@sweetshoot.com`
-
-    let found = users.find((candidate) =>
-      provider === 'phone'
-        ? candidate.phone === identifier
-        : candidate.email === email,
-    )
-
-    if (!found) {
-      found = {
-        id: Date.now(),
-        name:
-          provider === 'google'
-            ? 'Usuario Google'
-            : provider === 'apple'
-              ? 'Usuario Apple'
-              : 'Usuario',
-        email,
-        ...(provider === 'phone' ? { phone: identifier } : {}),
-        password: null,
-        role: 'buyer',
-        provider,
+    async function apply(session) {
+      const next = session?.user ? await loadProfile(session.user) : null
+      if (active) {
+        setUser(next)
+        setLoading(false)
       }
-
-      localStorage.setItem(USERS_KEY, JSON.stringify([...users, found]))
     }
 
-    const sessionUser = publicUser(found)
-    saveSession(sessionUser)
-    setUser(sessionUser)
-    return { ok: true }
-  }
+    supabase.auth.getSession().then(({ data }) => apply(data.session))
 
-  function logout() {
-    localStorage.removeItem(SESSION_KEY)
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+      // Se difiere para no llamar a Supabase dentro del propio aviso de sesión.
+      setTimeout(() => apply(session), 0)
+    })
+
+    return () => {
+      active = false
+      listener.subscription.unsubscribe()
+    }
+  }, [])
+
+  const login = useCallback(async (email, password) => {
+    const { error } = await supabase.auth.signInWithPassword({
+      email: email.trim().toLowerCase(),
+      password,
+    })
+    return error ? { ok: false, error: friendlyError(error) } : { ok: true }
+  }, [])
+
+  const register = useCallback(async (name, email, password) => {
+    const { data, error } = await supabase.auth.signUp({
+      email: email.trim().toLowerCase(),
+      password,
+      options: {
+        data: { name: name.trim() },
+        emailRedirectTo: window.location.origin,
+      },
+    })
+
+    if (error) return { ok: false, error: friendlyError(error) }
+
+    // Si Supabase pide confirmar el correo, todavía no hay sesión.
+    return { ok: true, needsConfirmation: !data.session }
+  }, [])
+
+  const loginWithProvider = useCallback(async (provider) => {
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider,
+      options: { redirectTo: window.location.origin },
+    })
+    return error ? { ok: false, error: friendlyError(error) } : { ok: true }
+  }, [])
+
+  // Teléfono en formato internacional, por ejemplo +5215512345678.
+  const sendPhoneCode = useCallback(async (phone) => {
+    const { error } = await supabase.auth.signInWithOtp({ phone })
+    return error ? { ok: false, error: friendlyError(error) } : { ok: true }
+  }, [])
+
+  const verifyPhoneCode = useCallback(async (phone, token) => {
+    const { error } = await supabase.auth.verifyOtp({ phone, token, type: 'sms' })
+    return error ? { ok: false, error: friendlyError(error) } : { ok: true }
+  }, [])
+
+  const logout = useCallback(async () => {
+    await supabase.auth.signOut()
     setUser(null)
-  }
+  }, [])
 
   const value = useMemo(
     () => ({
       user,
+      loading,
       isAuthenticated: Boolean(user),
       login,
       register,
       loginWithProvider,
+      sendPhoneCode,
+      verifyPhoneCode,
       logout,
     }),
-    [user],
+    [user, loading, login, register, loginWithProvider, sendPhoneCode, verifyPhoneCode, logout],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
