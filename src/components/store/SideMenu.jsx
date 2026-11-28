@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { Link } from 'react-router-dom'
 import { MENU_ITEMS } from '../../data/menu.js'
 import BrandLogo from './BrandLogo.jsx'
 
@@ -62,6 +63,20 @@ export default function SideMenu({ open, active, onSelect, onClose, user, onLogo
         <ul className="flex-1 overflow-y-auto py-2">
           {MENU_ITEMS.map((item) => {
             const isActive = item.id === active
+
+            if (item.href) {
+              return (
+                <li key={item.id} className="mt-2 border-t border-crema-deep pt-2">
+                  <Link
+                    to={item.href}
+                    onClick={onClose}
+                    className="flex w-full items-center border-l-2 border-transparent px-5 py-3 text-sm font-medium text-choco transition-colors hover:bg-crema"
+                  >
+                    {item.label}
+                  </Link>
+                </li>
+              )
+            }
 
             return (
               <li key={item.id}>

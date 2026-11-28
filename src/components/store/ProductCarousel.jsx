@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { PICKUP_OPTIONS, formatPrice } from '../../data/products.js'
-import { placeOrder } from '../../orders/api.js'
+import { useCart } from '../../cart/cartContext.js'
+import { formatPrice } from '../../data/products.js'
 import PinArt from './PinArt.jsx'
 
 const INTERVAL_MS = 10000
@@ -8,10 +8,9 @@ const INTERVAL_MS = 10000
 export default function ProductCarousel({ products }) {
   const [index, setIndex] = useState(0)
   const [paused, setPaused] = useState(false)
-  const [pickup, setPickup] = useState(PICKUP_OPTIONS[0].id)
   const [message, setMessage] = useState(null)
   const [quantity, setQuantity] = useState(1)
-  const [busy, setBusy] = useState(false)
+  const { add, openCart } = useCart()
 
   const count = products.length
   const current = products[Math.min(index, count - 1)]
@@ -20,7 +19,7 @@ export default function ProductCarousel({ products }) {
 
   const soldOut = current.stock === 0
   const maxQuantity = Math.max(1, current.stock)
-  const holdSlide = paused || busy || Boolean(message)
+  const holdSlide = paused || Boolean(message)
 
   function goTo(next) {
     setIndex((next + count) % count)
@@ -28,21 +27,10 @@ export default function ProductCarousel({ products }) {
     setQuantity(1)
   }
 
-  async function handleOrder() {
-    setBusy(true)
-    setMessage(null)
-    const result = await placeOrder([{ product_id: current.id, quantity }], pickup)
-    setBusy(false)
-
-    setMessage(
-      result.ok
-        ? {
-            type: 'ok',
-            text: `¡Listo! Tu pedido #${result.orderId} quedó reservado. Te avisaremos por correo cuando esté listo para recoger.`,
-          }
-        : { type: 'error', text: result.error },
-    )
-    if (result.ok) setQuantity(1)
+  function handleAdd() {
+    add(current.id, quantity)
+    setMessage({ type: 'ok', text: `${quantity} × ${current.name} en tu carrito.` })
+    setQuantity(1)
   }
 
   return (
@@ -87,24 +75,6 @@ export default function ProductCarousel({ products }) {
             {current.stock === 0 ? 'Agotado por ahora' : `Quedan ${current.stock}`}
           </p>
 
-          <fieldset className="mt-5">
-            <legend className="sr-only">Modalidad</legend>
-            <div className="space-y-2">
-              {PICKUP_OPTIONS.map((option) => (
-                <label key={option.id} className="flex cursor-pointer items-center gap-2 text-sm text-choco">
-                  <input
-                    type="radio"
-                    name="pickup"
-                    value={option.id}
-                    checked={pickup === option.id}
-                    onChange={() => setPickup(option.id)}
-                    className="h-4 w-4 accent-fresa"
-                  />
-                  {option.label}
-                </label>
-              ))}
-            </div>
-          </fieldset>
 
           {!soldOut && (
             <div className="mt-5 flex items-center gap-3">
@@ -135,11 +105,11 @@ export default function ProductCarousel({ products }) {
 
           <button
             type="button"
-            onClick={handleOrder}
-            disabled={soldOut || busy}
+            onClick={handleAdd}
+            disabled={soldOut}
             className="mt-6 bg-fresa px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-fresa-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fresa disabled:cursor-not-allowed disabled:bg-choco/30"
           >
-            {soldOut ? 'Agotado' : busy ? 'Reservando…' : 'Reservar'}
+            {soldOut ? 'Agotado' : 'Añadir al carrito'}
           </button>
 
           {!soldOut && !message && (
@@ -153,7 +123,10 @@ export default function ProductCarousel({ products }) {
                 message.type === 'error' ? 'text-fresa-dark' : 'text-choco'
               }`}
             >
-              {message.text}
+              {message.text}{' '}
+              <button type="button" onClick={openCart} className="font-semibold text-fresa underline-offset-4 hover:underline">
+                Ver carrito
+              </button>
             </p>
           )}
         </div>

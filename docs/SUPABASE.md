@@ -23,7 +23,9 @@ Tiempo aproximado: 15 minutos.
 2. Copia **todo** el contenido de [`supabase/migrations/20261124000000_inicial.sql`](../supabase/migrations/20261124000000_inicial.sql), pégalo y pulsa **Run**.
 3. Debe decir *Success*. En **Table Editor** verás `profiles`, `products`, `site_settings`, `orders` y `order_items`, con los 7 productos de ejemplo.
 
-> El script se ejecuta **una sola vez**. Si lo vuelves a ejecutar dará errores de "ya existe".
+4. Repite lo mismo, en una consulta nueva, con [`supabase/migrations/20261125000000_admin_carrito_pedidos.sql`](../supabase/migrations/20261125000000_admin_carrito_pedidos.sql) (gestión de roles desde la app, cancelar pedidos y productos ocultos).
+
+> Cada script se ejecuta **una sola vez** y en orden. Si lo vuelves a ejecutar dará errores de "ya existe".
 
 ## 3. Conectar la app
 
@@ -63,9 +65,20 @@ Todas las cuentas nuevas son **clientes**. Para dar otro rol:
    - **seller** (empleado) → va a `/pedidos`.
    - **buyer** (cliente) → va a la tienda.
 
+Una vez tengas el primer administrador, **los demás roles se cambian desde la app**: *Administración → pestaña Equipo*, elige el rol de cada cuenta en la lista.
+
 > Desde la app nadie puede cambiarse el rol a sí mismo: lo impide la base de datos.
 
-## 6. Correo "tu pedido está listo" (Resend)
+## 6. Gestión de cuentas desde el admin (función `admin-users`)
+
+Para que el administrador pueda **crear usuarios, cambiar su correo o contraseña y desactivarlos** desde *Administración → Equipo*, publica la función `admin-users` (no necesita secretos: usa los que Supabase ya tiene):
+
+- **Desde el panel**: *Edge Functions → Deploy a new function → Via Editor*, nombre **`admin-users`**, pega el contenido de [`supabase/functions/admin-users/index.ts`](../supabase/functions/admin-users/index.ts) y pulsa *Deploy*.
+- **Desde la terminal**: `npx supabase functions deploy admin-users --project-ref TU_PROJECT_REF`
+
+> La función comprueba que quien la llama es administrador antes de hacer nada. La clave de servicio que usa vive solo en el servidor de Supabase.
+
+## 7. Correo "tu pedido está listo" (Resend)
 
 1. Crea una cuenta en <https://resend.com> → **API Keys** → crea una clave.
 2. En Supabase: **Edge Functions → Secrets** y añade:
@@ -82,7 +95,7 @@ Todas las cuentas nuevas son **clientes**. Para dar otro rol:
 
 > **Importante sobre Resend**: con `onboarding@resend.dev` solo puedes enviar correos **a tu propio correo** (el de tu cuenta de Resend). Para enviar a cualquier cliente hay que verificar un dominio propio en Resend (*Domains*) y poner, por ejemplo, `EMAIL_FROM = Sweetshot <pedidos@tudominio.com>`.
 
-## 7. (Opcional) Google, Apple y teléfono
+## 8. (Opcional) Google, Apple y teléfono
 
 Los botones ya están conectados, pero cada método hay que activarlo en **Authentication → Sign In / Providers**:
 
@@ -104,6 +117,7 @@ Mientras no estén activados, al pulsarlos la app dice *"Este método de acceso 
 | Productos e imágenes del sitio | `src/catalog/CatalogProvider.jsx` |
 | Pedidos | `src/orders/api.js` y la función `place_order` del SQL |
 | Correo de pedido listo | `supabase/functions/order-ready/index.ts` |
+| Crear y editar cuentas (admin) | `supabase/functions/admin-users/index.ts` |
 
 - **Precios y stock seguros**: el pedido se crea con la función `place_order`, que toma los precios de la base de datos (no del navegador) y descuenta el stock en el mismo paso, así no se vende más de lo que hay.
 - **Tiempo real**: si el administrador cambia un precio o alguien compra, la tienda de todos los clientes se actualiza sola; los pedidos nuevos aparecen solos en el panel del empleado.

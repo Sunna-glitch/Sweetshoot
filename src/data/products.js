@@ -97,21 +97,27 @@ export const PICKUP_OPTIONS = [
 ]
 
 // Imágenes del sitio que el administrador puede cambiar.
+export const COLLAGE_MIN = 12
+export const COLLAGE_MAX = 25
+
 export const SITE_IMAGES = {
   dessertsBand: photo('photo-1606313564200-e75d5e30476c', 1920),
+  // Sin foto: la sección Pines usa el fondo crema liso.
+  pinsBand: null,
+  // Alterna postre y pin. Las fotos de /collage están en public/collage.
   loginCollage: [
+    '/collage/gomitas-enchiladas-1.jpg',
+    '/collage/pines-anime.jpg',
     photo('photo-1563729784474-d77dbb933a9e', 500),
+    '/collage/stickers-aesthetic.jpg',
+    '/collage/gomitas-enchiladas-2.jpg',
+    '/collage/pines-variados.jpg',
     photo('photo-1499636136210-6f4ee915583e', 500),
+    '/collage/stickers-anime.jpg',
     photo('photo-1565958011703-44f9829ba187', 500),
-    photo('photo-1551024601-bec78aea704b', 500),
-    photo('photo-1488477181946-6428a0291777', 500),
+    '/collage/stickers-gatos.jpg',
     photo('photo-1578985545062-69928b1d9587', 500),
-    photo('photo-1582058091505-f87a2e55a40f', 500),
-    photo('photo-1612203985729-70726954388c', 500),
-    photo('photo-1606313564200-e75d5e30476c', 500),
-    photo('photo-1486427944299-d1955d23e34d', 500),
-    photo('photo-1528975604071-b4dc52a2d18c', 500),
-    photo('photo-1570145820259-b5b80c5c8bd6', 500),
+    '/collage/pines-anime.jpg',
   ],
 }
 

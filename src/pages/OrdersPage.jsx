@@ -4,12 +4,13 @@ import { useAuth } from '../auth/authContext.js'
 import BrandLogo from '../components/store/BrandLogo.jsx'
 import { formatPrice } from '../data/products.js'
 import { supabase } from '../lib/supabase.js'
-import { ORDER_STATUS, listOrders, setOrderStatus } from '../orders/api.js'
+import { ORDER_STATUS, cancelOrder, listOrders, setOrderStatus } from '../orders/api.js'
 
 const TABS = [
   { id: 'pendiente', label: 'Pendientes' },
   { id: 'listo', label: 'Listos para recoger' },
   { id: 'entregado', label: 'Entregados' },
+  { id: 'cancelado', label: 'Cancelados' },
 ]
 
 const timeFormat = new Intl.DateTimeFormat('es', {
@@ -64,8 +65,11 @@ export default function OrdersPage() {
   const visible = orders.filter((order) => order.status === tab)
 
   async function changeStatus(order, status) {
+    if (status === 'cancelado' && !window.confirm(`¿Cancelar el pedido #${order.id}? Se devolverá el stock.`)) {
+      return
+    }
     setWorking(order.id)
-    const result = await setOrderStatus(order.id, status)
+    const result = status === 'cancelado' ? await cancelOrder(order.id) : await setOrderStatus(order.id, status)
     setWorking(null)
 
     let notice
@@ -165,7 +169,17 @@ export default function OrdersPage() {
 
                 <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
                   <p className="font-semibold">Total {formatPrice(Number(order.total))}</p>
-                  <div className="flex gap-2">
+                  <div className="flex flex-wrap gap-2">
+                    {(order.status === 'pendiente' || order.status === 'listo') && (
+                      <button
+                        type="button"
+                        onClick={() => changeStatus(order, 'cancelado')}
+                        disabled={working === order.id}
+                        className="px-3 py-2 text-sm text-choco/60 hover:text-fresa disabled:opacity-60"
+                      >
+                        Cancelar
+                      </button>
+                    )}
                     {order.status === 'pendiente' && (
                       <button
                         type="button"

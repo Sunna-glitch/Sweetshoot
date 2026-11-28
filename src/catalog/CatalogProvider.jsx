@@ -17,7 +17,20 @@ function fromRow(row) {
     image: row.image_url,
     color: row.color,
     featured: row.featured,
+    active: row.active,
+    position: row.position,
   }
+}
+
+// Campos que el administrador puede editar → columna en la base de datos.
+const FIELD_COLUMNS = {
+  name: 'name',
+  description: 'description',
+  category: 'category',
+  price: 'price',
+  stock: 'stock',
+  featured: 'featured',
+  active: 'active',
 }
 
 // Si la imagen es nueva ({ blob, preview }) la sube y devuelve su URL.
@@ -72,18 +85,24 @@ export default function CatalogProvider({ children }) {
   }, [refresh])
 
   // Guarda los cambios del administrador.
-  // productChanges: { [id]: { image?, price?, stock? } }
+  // productChanges: { [id]: { image?, name?, description?, category?, price?,
+  //                          stock?, featured?, active?, isNew? } }
   // siteImageChanges: { dessertsBand?, loginCollage? }
   const saveChanges = useCallback(
     async (productChanges = {}, siteImageChanges = {}) => {
       try {
-        for (const [id, changes] of Object.entries(productChanges)) {
-          const update = { updated_at: new Date().toISOString() }
-          if ('image' in changes) update.image_url = await resolveImage(changes.image, 'productos')
-          if ('price' in changes) update.price = changes.price
-          if ('stock' in changes) update.stock = changes.stock
+        let nextPosition = Math.max(0, ...products.map((product) => product.position ?? 0)) + 1
 
-          const { error } = await supabase.from('products').update(update).eq('id', id)
+        for (const [id, changes] of Object.entries(productChanges)) {
+          const row = { updated_at: new Date().toISOString() }
+          for (const [field, column] of Object.entries(FIELD_COLUMNS)) {
+            if (field in changes) row[column] = changes[field]
+          }
+          if ('image' in changes) row.image_url = await resolveImage(changes.image, 'productos')
+
+          const { error } = changes.isNew
+            ? await supabase.from('products').insert({ id, position: nextPosition++, ...row })
+            : await supabase.from('products').update(row).eq('id', id)
           if (error) throw error
         }
 
@@ -92,9 +111,10 @@ export default function CatalogProvider({ children }) {
             ? await Promise.all(value.map((item) => resolveImage(item, 'sitio')))
             : await resolveImage(value, 'sitio')
 
+          // "Sin imagen" se guarda como texto vacío (la columna no admite nulos).
           const { error } = await supabase
             .from('site_settings')
-            .upsert({ key, value: resolved, updated_at: new Date().toISOString() })
+            .upsert({ key, value: resolved ?? '', updated_at: new Date().toISOString() })
           if (error) throw error
         }
 
@@ -104,7 +124,7 @@ export default function CatalogProvider({ children }) {
         return { ok: false, error: friendlyError(error) }
       }
     },
-    [refresh],
+    [products, refresh],
   )
 
   // Vuelve a las imágenes, precios y cantidades de data/products.js.
@@ -118,9 +138,15 @@ export default function CatalogProvider({ children }) {
     return saveChanges(productChanges, SITE_IMAGES)
   }, [saveChanges])
 
+  // La tienda solo muestra los productos visibles; el admin los ve todos.
+  const storeProducts = useMemo(
+    () => products.filter((product) => product.active !== false),
+    [products],
+  )
+
   const value = useMemo(
-    () => ({ products, siteImages, ready, loadError, refresh, saveChanges, resetAll }),
-    [products, siteImages, ready, loadError, refresh, saveChanges, resetAll],
+    () => ({ products, storeProducts, siteImages, ready, loadError, refresh, saveChanges, resetAll }),
+    [products, storeProducts, siteImages, ready, loadError, refresh, saveChanges, resetAll],
   )
 
   return <CatalogContext.Provider value={value}>{children}</CatalogContext.Provider>

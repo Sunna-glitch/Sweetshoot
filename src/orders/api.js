@@ -14,12 +14,18 @@ export async function placeOrder(items, pickup) {
   return error ? { ok: false, error: friendlyError(error) } : { ok: true, orderId: data }
 }
 
-export async function listOrders() {
-  const { data, error } = await supabase
+// Sin `customerId` devuelve todos (solo el personal los puede ver);
+// con `customerId` solo los de ese cliente.
+export async function listOrders(customerId) {
+  let query = supabase
     .from('orders')
     .select('*, order_items(*)')
     .order('created_at', { ascending: false })
     .limit(200)
+
+  if (customerId) query = query.eq('customer_id', customerId)
+
+  const { data, error } = await query
 
   if (error) throw new Error(friendlyError(error))
   return data
@@ -47,4 +53,11 @@ export async function setOrderStatus(orderId, status) {
   }
 
   return { ok: true, emailSent: true }
+}
+
+// Cancela un pedido y devuelve el stock. El cliente solo puede cancelar los
+// suyos mientras estén pendientes; el personal, cualquiera no entregado.
+export async function cancelOrder(orderId) {
+  const { error } = await supabase.rpc('cancel_order', { order_id: orderId })
+  return error ? { ok: false, error: friendlyError(error) } : { ok: true }
 }

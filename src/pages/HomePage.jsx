@@ -1,7 +1,11 @@
 import { useCallback, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useAuth } from '../auth/authContext.js'
+import { useCart } from '../cart/cartContext.js'
 import { useCatalog } from '../catalog/catalogContext.js'
+import AddToCartButton from '../components/store/AddToCartButton.jsx'
 import BrandLogo from '../components/store/BrandLogo.jsx'
+import CartDrawer from '../components/store/CartDrawer.jsx'
 import PinArt from '../components/store/PinArt.jsx'
 import ProductCarousel from '../components/store/ProductCarousel.jsx'
 import SideMenu from '../components/store/SideMenu.jsx'
@@ -10,7 +14,8 @@ import { GROW_SERVICES, SERVICES, formatPrice } from '../data/products.js'
 
 export default function HomePage() {
   const { user, logout } = useAuth()
-  const { products, siteImages } = useCatalog()
+  const { storeProducts: products, siteImages } = useCatalog()
+  const { count, openCart } = useCart()
   const featured = products.filter((product) => product.featured)
   const desserts = products.filter((product) => product.category === 'postres')
   const pins = products.filter((product) => product.category === 'pines')
@@ -47,8 +52,32 @@ export default function HomePage() {
           <button type="button" onClick={() => goToSection('inicio')} aria-label="Ir al inicio">
             <BrandLogo />
           </button>
+
+          <div className="ml-auto flex items-center gap-2 sm:gap-4">
+            <Link to="/mis-pedidos" className="hidden text-sm text-choco/70 hover:text-fresa sm:block">
+              Mis pedidos
+            </Link>
+            <button
+              type="button"
+              onClick={openCart}
+              aria-label={`Abrir carrito (${count} productos)`}
+              className="relative flex h-10 w-10 items-center justify-center text-choco transition-colors hover:bg-crema"
+            >
+              <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M6 7h12l-1 12H7L6 7Z" />
+                <path d="M9 7a3 3 0 0 1 6 0" />
+              </svg>
+              {count > 0 && (
+                <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-fresa px-1 text-[11px] font-semibold text-white">
+                  {count}
+                </span>
+              )}
+            </button>
+          </div>
         </div>
       </header>
+
+      <CartDrawer />
 
       <SideMenu
         open={menuOpen}
@@ -104,20 +133,23 @@ export default function HomePage() {
                     <p className="text-lg font-semibold">{item.name}</p>
                     <p className="mt-0.5 text-sm text-crema/70">{item.description}</p>
                   </div>
-                  <p className="shrink-0 text-right text-lg font-semibold text-frosting">
-                    {formatPrice(item.price)}
-                    {item.stock === 0 && (
-                      <span className="block text-xs font-medium text-crema/70">Agotado</span>
-                    )}
-                  </p>
+                  <div className="flex shrink-0 flex-col items-end gap-2">
+                    <p className="text-lg font-semibold text-frosting">{formatPrice(item.price)}</p>
+                    <AddToCartButton product={item} variant="light" />
+                  </div>
                 </li>
               ))}
             </ul>
           </div>
         </section>
 
-        <section id="pines" className="scroll-mt-16 bg-crema">
-          <div className="mx-auto grid max-w-6xl gap-10 px-6 py-20 lg:grid-cols-[1fr_2fr] lg:gap-20">
+        <section
+          id="pines"
+          className="relative scroll-mt-16 bg-crema bg-cover bg-center"
+          style={siteImages.pinsBand ? { backgroundImage: `url(${siteImages.pinsBand})` } : undefined}
+        >
+          {siteImages.pinsBand && <div aria-hidden="true" className="absolute inset-0 bg-crema/85" />}
+          <div className="relative mx-auto grid max-w-6xl gap-10 px-6 py-20 lg:grid-cols-[1fr_2fr] lg:gap-20">
             <div>
               <h2 className="text-5xl font-bold leading-none tracking-tight sm:text-6xl">Pines</h2>
               <p className="mt-5 max-w-xs text-sm leading-relaxed text-choco/70">
@@ -135,9 +167,10 @@ export default function HomePage() {
                     )}
                   </div>
                   <p className="mt-3 font-medium">{pin.name}</p>
-                  <p className="text-sm text-fresa">
-                    {pin.stock === 0 ? 'Agotado' : formatPrice(pin.price)}
-                  </p>
+                  <div className="mt-1 flex items-center justify-between gap-2">
+                    <p className="text-sm text-fresa">{formatPrice(pin.price)}</p>
+                    <AddToCartButton product={pin} />
+                  </div>
                 </li>
               ))}
             </ul>
