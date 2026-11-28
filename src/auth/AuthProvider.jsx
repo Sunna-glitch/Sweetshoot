@@ -3,12 +3,12 @@ import { friendlyError, supabase } from '../lib/supabase.js'
 import { AuthContext } from './authContext.js'
 
 // Cuentas reales con Supabase Auth. El rol (buyer / seller / admin) vive en la
-// tabla "profiles" y solo se cambia desde el panel de Supabase.
+// tabla "profiles"; solo el administrador puede cambiarlo (pestaña Equipo).
 
 async function loadProfile(authUser) {
   const { data } = await supabase
     .from('profiles')
-    .select('name, email, role')
+    .select('*')
     .eq('id', authUser.id)
     .maybeSingle()
 
@@ -23,7 +23,7 @@ async function loadProfile(authUser) {
       authUser.phone ||
       'Cliente',
     role: data?.role ?? 'buyer',
-    phone: authUser.phone || undefined,
+    phone: data?.phone || authUser.phone || '',
   }
 }
 
@@ -98,6 +98,34 @@ export default function AuthProvider({ children }) {
     return error ? { ok: false, error: friendlyError(error) } : { ok: true }
   }, [])
 
+  // Envía el correo para crear una contraseña nueva.
+  const requestPasswordReset = useCallback(async (email) => {
+    const { error } = await supabase.auth.resetPasswordForEmail(email.trim().toLowerCase(), {
+      redirectTo: `${window.location.origin}/nueva-contrasena`,
+    })
+    return error ? { ok: false, error: friendlyError(error) } : { ok: true }
+  }, [])
+
+  const updatePassword = useCallback(async (password) => {
+    const { error } = await supabase.auth.updateUser({ password })
+    return error ? { ok: false, error: friendlyError(error) } : { ok: true }
+  }, [])
+
+  // Nombre y teléfono del propio perfil.
+  const updateProfile = useCallback(
+    async ({ name, phone }) => {
+      const { error } = await supabase
+        .from('profiles')
+        .update({ name: name.trim(), phone: phone.trim() || null })
+        .eq('id', user.id)
+      if (error) return { ok: false, error: friendlyError(error) }
+
+      setUser((current) => ({ ...current, name: name.trim(), phone: phone.trim() }))
+      return { ok: true }
+    },
+    [user],
+  )
+
   const logout = useCallback(async () => {
     await supabase.auth.signOut()
     setUser(null)
@@ -113,9 +141,24 @@ export default function AuthProvider({ children }) {
       loginWithProvider,
       sendPhoneCode,
       verifyPhoneCode,
+      requestPasswordReset,
+      updatePassword,
+      updateProfile,
       logout,
     }),
-    [user, loading, login, register, loginWithProvider, sendPhoneCode, verifyPhoneCode, logout],
+    [
+      user,
+      loading,
+      login,
+      register,
+      loginWithProvider,
+      sendPhoneCode,
+      verifyPhoneCode,
+      requestPasswordReset,
+      updatePassword,
+      updateProfile,
+      logout,
+    ],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

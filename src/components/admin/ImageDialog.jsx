@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useRef, useState } from 'react'
+import useFocusTrap from '../../utils/useFocusTrap.js'
 import ImagePicker from './ImagePicker.jsx'
 
 // Panel para cambiar una imagen del sitio: vista previa, subir o enlace, y guardar.
@@ -7,21 +8,8 @@ export default function ImageDialog({ title, description, current, aspect, maxSi
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const changed = image !== current
-
-  useEffect(() => {
-    const previousOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-
-    function handleKey(event) {
-      if (event.key === 'Escape' && !saving) onClose()
-    }
-    window.addEventListener('keydown', handleKey)
-
-    return () => {
-      document.body.style.overflow = previousOverflow
-      window.removeEventListener('keydown', handleKey)
-    }
-  }, [saving, onClose])
+  const panelRef = useRef(null)
+  useFocusTrap(panelRef, true, saving ? undefined : onClose)
 
   async function handleSave() {
     setSaving(true)
@@ -37,6 +25,7 @@ export default function ImageDialog({ title, description, current, aspect, maxSi
       <div className="absolute inset-0 bg-choco/40" onClick={() => !saving && onClose()} />
 
       <div
+        ref={panelRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="image-dialog-title"
@@ -51,7 +40,7 @@ export default function ImageDialog({ title, description, current, aspect, maxSi
             onClick={onClose}
             disabled={saving}
             aria-label="Cerrar"
-            className="flex h-9 w-9 items-center justify-center text-choco/60 hover:bg-crema hover:text-choco"
+            className="flex h-9 w-9 items-center justify-center text-choco/75 hover:bg-crema hover:text-choco"
           >
             <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
               <path d="M6 6l12 12M18 6 6 18" />
@@ -60,7 +49,7 @@ export default function ImageDialog({ title, description, current, aspect, maxSi
         </div>
 
         <div className="overflow-y-auto px-6 py-6">
-          {description && <p className="mb-4 text-sm text-choco/70">{description}</p>}
+          {description && <p className="mb-4 text-sm text-choco/75">{description}</p>}
           <ImagePicker
             src={image}
             label={title}
@@ -68,7 +57,7 @@ export default function ImageDialog({ title, description, current, aspect, maxSi
             maxSize={maxSize}
             onChange={setImage}
             fallback={
-              <div className="flex h-full w-full items-center justify-center px-4 text-center text-xs text-choco/50">
+              <div className="flex h-full w-full items-center justify-center px-4 text-center text-xs text-choco/75">
                 {emptyText ?? 'Sin imagen'}
               </div>
             }
@@ -77,12 +66,12 @@ export default function ImageDialog({ title, description, current, aspect, maxSi
             <button
               type="button"
               onClick={() => setImage(null)}
-              className="mt-2 text-xs text-choco/60 underline-offset-4 hover:text-fresa hover:underline"
+              className="mt-2 text-xs text-choco/75 underline-offset-4 hover:text-fresa-dark hover:underline"
             >
               Quitar imagen
             </button>
           )}
-          <p className="mt-3 text-xs text-choco/60">
+          <p className="mt-3 text-xs text-choco/75">
             Usa <strong>Subir</strong> para elegir una foto de tu equipo o <strong>Enlace</strong> para pegar la
             dirección de una imagen. Se verá aquí antes de guardar.
           </p>
@@ -99,7 +88,7 @@ export default function ImageDialog({ title, description, current, aspect, maxSi
               type="button"
               onClick={onClose}
               disabled={saving}
-              className="px-4 py-2.5 text-sm text-choco/70 hover:text-choco"
+              className="px-4 py-2.5 text-sm text-choco/75 hover:text-choco"
             >
               Cancelar
             </button>
@@ -107,7 +96,7 @@ export default function ImageDialog({ title, description, current, aspect, maxSi
               type="button"
               onClick={handleSave}
               disabled={saving || !changed}
-              className="bg-fresa px-6 py-2.5 text-sm font-medium text-white transition-colors hover:bg-fresa-dark disabled:opacity-60"
+              className="bg-fresa-btn px-6 py-2.5 text-sm font-medium text-white transition-colors hover:bg-fresa-dark disabled:opacity-60"
             >
               {saving ? 'Guardando…' : image ? 'Guardar imagen' : 'Guardar sin imagen'}
             </button>

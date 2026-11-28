@@ -14,7 +14,7 @@ export default function BrandLogo({ variant = 'inline', light = false, className
         <p className={`mt-6 text-5xl font-normal tracking-tight sm:text-6xl ${nameColor}`}>
           {BRAND_NAME}
         </p>
-        <p className="mt-3 text-base tracking-[0.25em] text-fresa sm:text-lg">{BRAND_SLOGAN}</p>
+        <p className="mt-3 text-base tracking-[0.25em] text-fresa-dark sm:text-lg">{BRAND_SLOGAN}</p>
       </div>
     )
   }

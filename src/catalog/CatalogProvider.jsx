@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { PRODUCTS, SITE_IMAGES } from '../data/products.js'
+import { SITE_IMAGES } from '../data/products.js'
 import { friendlyError, supabase, uploadImage } from '../lib/supabase.js'
+import { safeImage } from '../utils/image.js'
 import { CatalogContext } from './catalogContext.js'
 
-// Productos e imágenes del sitio desde la base de datos.
-// Mientras carga se muestran los valores de data/products.js.
+// Productos e imágenes del sitio desde la base de datos (la única fuente de datos).
+// Mientras carga, la tienda muestra "Cargando…"; el login usa las fotos por defecto.
 
 function fromRow(row) {
   return {
@@ -14,7 +15,7 @@ function fromRow(row) {
     description: row.description,
     price: Number(row.price),
     stock: row.stock,
-    image: row.image_url,
+    image: safeImage(row.image_url),
     color: row.color,
     featured: row.featured,
     active: row.active,
@@ -24,6 +25,7 @@ function fromRow(row) {
 
 // Campos que el administrador puede editar → columna en la base de datos.
 const FIELD_COLUMNS = {
+  position: 'position',
   name: 'name',
   description: 'description',
   category: 'category',
@@ -42,7 +44,7 @@ async function resolveImage(value, folder) {
 }
 
 export default function CatalogProvider({ children }) {
-  const [products, setProducts] = useState(PRODUCTS)
+  const [products, setProducts] = useState([])
   const [siteImages, setSiteImages] = useState(SITE_IMAGES)
   const [ready, setReady] = useState(false)
   const [loadError, setLoadError] = useState('')
@@ -60,9 +62,15 @@ export default function CatalogProvider({ children }) {
 
     setLoadError('')
     setProducts(productsResult.data.map(fromRow))
+    // Las imágenes guardadas se validan antes de usarlas en la página.
+    const saved = Object.fromEntries(settingsResult.data.map((row) => [row.key, row.value]))
+    const collage = Array.isArray(saved.loginCollage) ? saved.loginCollage.map(safeImage).filter(Boolean) : []
     setSiteImages({
       ...SITE_IMAGES,
-      ...Object.fromEntries(settingsResult.data.map((row) => [row.key, row.value])),
+      ...saved,
+      dessertsBand: safeImage(saved.dessertsBand) ?? SITE_IMAGES.dessertsBand,
+      pinsBand: safeImage(saved.pinsBand),
+      loginCollage: collage.length > 0 ? collage : SITE_IMAGES.loginCollage,
     })
     setReady(true)
   }, [])
@@ -127,17 +135,6 @@ export default function CatalogProvider({ children }) {
     [products, refresh],
   )
 
-  // Vuelve a las imágenes, precios y cantidades de data/products.js.
-  const resetAll = useCallback(async () => {
-    const productChanges = Object.fromEntries(
-      PRODUCTS.map((product) => [
-        product.id,
-        { image: product.image, price: product.price, stock: product.stock },
-      ]),
-    )
-    return saveChanges(productChanges, SITE_IMAGES)
-  }, [saveChanges])
-
   // La tienda solo muestra los productos visibles; el admin los ve todos.
   const storeProducts = useMemo(
     () => products.filter((product) => product.active !== false),
@@ -145,8 +142,8 @@ export default function CatalogProvider({ children }) {
   )
 
   const value = useMemo(
-    () => ({ products, storeProducts, siteImages, ready, loadError, refresh, saveChanges, resetAll }),
-    [products, storeProducts, siteImages, ready, loadError, refresh, saveChanges, resetAll],
+    () => ({ products, storeProducts, siteImages, ready, loadError, refresh, saveChanges }),
+    [products, storeProducts, siteImages, ready, loadError, refresh, saveChanges],
   )
 
   return <CatalogContext.Provider value={value}>{children}</CatalogContext.Provider>

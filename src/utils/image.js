@@ -31,3 +31,16 @@ export async function prepareImage(file, maxSize = 1200, quality = 0.82) {
 export function imageSrc(value) {
   return typeof value === 'string' ? value : value?.preview ?? null
 }
+
+// Solo se aceptan imágenes con dirección http(s) o rutas propias del sitio ("/…"),
+// sin comillas, paréntesis ni espacios que puedan romper el HTML o el CSS.
+export function isSafeImageUrl(value) {
+  if (typeof value !== 'string' || value.length === 0 || value.length > 2000) return false
+  if (/["'()<>\s\\]/.test(value)) return false
+  return /^https?:\/\//i.test(value) || (value.startsWith('/') && !value.startsWith('//'))
+}
+
+// Devuelve la imagen si es segura; si no, null.
+export function safeImage(value) {
+  return isSafeImageUrl(value) ? value : null
+}

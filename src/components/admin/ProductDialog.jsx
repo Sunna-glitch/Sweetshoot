@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
+import useFocusTrap from '../../utils/useFocusTrap.js'
 import PinArt from '../store/PinArt.jsx'
 import ImagePicker from './ImagePicker.jsx'
 
@@ -51,25 +52,8 @@ export default function ProductDialog({ open, mode = 'create', product, category
   const [saving, setSaving] = useState(false)
   const [serverError, setServerError] = useState('')
   const firstField = useRef(null)
-
-  useEffect(() => {
-    if (!open) return
-
-    const focusTimer = setTimeout(() => firstField.current?.focus(), 50)
-    const previousOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-
-    function handleKey(event) {
-      if (event.key === 'Escape' && !saving) onClose()
-    }
-    window.addEventListener('keydown', handleKey)
-
-    return () => {
-      clearTimeout(focusTimer)
-      document.body.style.overflow = previousOverflow
-      window.removeEventListener('keydown', handleKey)
-    }
-  }, [open, saving, onClose])
+  const panelRef = useRef(null)
+  useFocusTrap(panelRef, open, saving ? undefined : onClose)
 
   if (!open) return null
 
@@ -135,6 +119,7 @@ export default function ProductDialog({ open, mode = 'create', product, category
       <div className="absolute inset-0 bg-choco/40" onClick={() => !saving && onClose()} />
 
       <form
+        ref={panelRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="new-product-title"
@@ -151,7 +136,7 @@ export default function ProductDialog({ open, mode = 'create', product, category
             onClick={onClose}
             disabled={saving}
             aria-label="Cerrar"
-            className="flex h-9 w-9 items-center justify-center text-choco/60 hover:bg-crema hover:text-choco"
+            className="flex h-9 w-9 items-center justify-center text-choco/75 hover:bg-crema hover:text-choco"
           >
             <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
               <path d="M6 6l12 12M18 6 6 18" />
@@ -162,7 +147,7 @@ export default function ProductDialog({ open, mode = 'create', product, category
         <div className="grid flex-1 gap-6 overflow-y-auto px-6 py-6 md:grid-cols-[240px_1fr]">
           <div>
             <p className="text-sm font-medium">Imagen</p>
-            <p className="mb-2 text-xs text-choco/60">Súbela desde tu equipo o pega un enlace.</p>
+            <p className="mb-2 text-xs text-choco/75">Súbela desde tu equipo o pega un enlace.</p>
             <div className={errors.image ? 'outline outline-2 outline-offset-2 outline-fresa' : ''}>
               <ImagePicker
                 src={form.image}
@@ -172,7 +157,7 @@ export default function ProductDialog({ open, mode = 'create', product, category
                   isEdit ? (
                     <PinArt color={product.color} />
                   ) : (
-                    <div className="flex h-full w-full items-center justify-center text-center text-xs text-choco/50">
+                    <div className="flex h-full w-full items-center justify-center text-center text-xs text-choco/75">
                       Sin imagen
                     </div>
                   )
@@ -188,6 +173,7 @@ export default function ProductDialog({ open, mode = 'create', product, category
               Nombre
               <input
                 ref={firstField}
+                data-autofocus
                 type="text"
                 value={form.name}
                 onChange={(event) => update('name', event.target.value)}
@@ -289,14 +275,14 @@ export default function ProductDialog({ open, mode = 'create', product, category
               type="button"
               onClick={onClose}
               disabled={saving}
-              className="px-4 py-2.5 text-sm text-choco/70 hover:text-choco"
+              className="px-4 py-2.5 text-sm text-choco/75 hover:text-choco"
             >
               Cancelar
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="bg-fresa px-6 py-2.5 text-sm font-medium text-white transition-colors hover:bg-fresa-dark disabled:opacity-60"
+              className="bg-fresa-btn px-6 py-2.5 text-sm font-medium text-white transition-colors hover:bg-fresa-dark disabled:opacity-60"
             >
               {saving ? 'Guardando…' : isEdit ? 'Guardar cambios' : 'Crear producto'}
             </button>

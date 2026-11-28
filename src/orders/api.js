@@ -1,3 +1,4 @@
+import { invokeFunction } from '../lib/functions.js'
 import { friendlyError, supabase } from '../lib/supabase.js'
 
 export const ORDER_STATUS = {
@@ -7,57 +8,75 @@ export const ORDER_STATUS = {
   cancelado: 'Cancelado',
 }
 
-// Crea un pedido. El precio y el stock los comprueba la base de datos.
-// items: [{ product_id, quantity }]
-export async function placeOrder(items, pickup) {
-  const { data, error } = await supabase.rpc('place_order', { items, pickup })
-  return error ? { ok: false, error: friendlyError(error) } : { ok: true, orderId: data }
+export const CANCEL_REASONS = {
+  cliente: 'Cancelado por el cliente',
+  tienda: 'Cancelado por la tienda',
+  caducado: 'Caducó sin prepararse',
 }
 
-// Sin `customerId` devuelve todos (solo el personal los puede ver);
-// con `customerId` solo los de ese cliente.
-export async function listOrders(customerId) {
+export const PAGE_SIZE = 50
+
+// Envía al cliente el correo de un pedido: 'confirmacion' | 'listo' | 'cancelado'.
+export function notifyOrder(orderId, type) {
+  return invokeFunction('order-email', { order_id: orderId, type })
+}
+
+// Crea un pedido. Precio, stock y límites los comprueba la base de datos.
+// items: [{ product_id, quantity }]
+export async function placeOrder(items, { pickup = 'presencial', notes = '', pickupAt = null } = {}) {
+  let { data, error } = await supabase.rpc('place_order', {
+    items,
+    pickup,
+    notes: notes.trim() || null,
+    pickup_at: pickupAt,
+  })
+
+  // Si la base de datos aún no tiene el SQL del 28-11, usa la versión anterior
+  // (sin notas ni hora de recogida) para que se pueda seguir comprando.
+  if (error?.code === 'PGRST202') {
+    ;({ data, error } = await supabase.rpc('place_order', { items, pickup }))
+  }
+  if (error) return { ok: false, error: friendlyError(error) }
+
+  // El correo de confirmación no debe bloquear la reserva si falla.
+  notifyOrder(data, 'confirmacion').catch(() => {})
+  return { ok: true, orderId: data }
+}
+
+// Pedidos, del más nuevo al más antiguo, de PAGE_SIZE en PAGE_SIZE.
+// options: { customerId?, status?, since? (fecha ISO), page? (0, 1, 2…) }
+export async function listOrders({ customerId, status, since, page = 0 } = {}) {
   let query = supabase
     .from('orders')
-    .select('*, order_items(*)')
+    .select('*, order_items(*)', { count: 'exact' })
     .order('created_at', { ascending: false })
-    .limit(200)
+    .range(page * PAGE_SIZE, page * PAGE_SIZE + PAGE_SIZE - 1)
 
   if (customerId) query = query.eq('customer_id', customerId)
+  if (status) query = query.eq('status', status)
+  if (since) query = query.gte('created_at', since)
 
-  const { data, error } = await query
-
+  const { data, error, count } = await query
   if (error) throw new Error(friendlyError(error))
-  return data
+  return { orders: data, total: count ?? data.length }
 }
 
 // Cambia el estado. Al marcar "listo" se envía el correo al cliente.
 export async function setOrderStatus(orderId, status) {
-  const { error } = await supabase.rpc('set_order_status', {
-    order_id: orderId,
-    new_status: status,
-  })
+  const { error } = await supabase.rpc('set_order_status', { order_id: orderId, new_status: status })
   if (error) return { ok: false, error: friendlyError(error) }
-
   if (status !== 'listo') return { ok: true }
 
-  const { data, error: mailError } = await supabase.functions.invoke('order-ready', {
-    body: { order_id: orderId },
-  })
-
-  if (mailError || data?.error) {
-    return {
-      ok: true,
-      emailError: data?.error ?? 'El pedido quedó como listo, pero no se pudo enviar el correo.',
-    }
-  }
-
-  return { ok: true, emailSent: true }
+  const mail = await notifyOrder(orderId, 'listo')
+  return mail.ok
+    ? { ok: true, emailSent: true }
+    : { ok: true, emailError: `El pedido quedó como listo, pero no se envió el correo: ${mail.error}` }
 }
 
-// Cancela un pedido y devuelve el stock. El cliente solo puede cancelar los
-// suyos mientras estén pendientes; el personal, cualquiera no entregado.
+// Cancela un pedido, devuelve el stock y avisa al cliente por correo.
 export async function cancelOrder(orderId) {
   const { error } = await supabase.rpc('cancel_order', { order_id: orderId })
-  return error ? { ok: false, error: friendlyError(error) } : { ok: true }
+  if (error) return { ok: false, error: friendlyError(error) }
+  notifyOrder(orderId, 'cancelado').catch(() => {})
+  return { ok: true }
 }

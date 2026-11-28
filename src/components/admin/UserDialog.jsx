@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
+import useFocusTrap from '../../utils/useFocusTrap.js'
 import { ROLE_LABELS } from '../../admin/roles.js'
 
 const inputClass =
@@ -25,23 +26,8 @@ export default function UserDialog({ mode = 'create', user, isSelf = false, onCl
   const [saving, setSaving] = useState(false)
   const [serverError, setServerError] = useState('')
   const firstField = useRef(null)
-
-  useEffect(() => {
-    const focusTimer = setTimeout(() => firstField.current?.focus(), 50)
-    const previousOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-
-    function handleKey(event) {
-      if (event.key === 'Escape' && !saving) onClose()
-    }
-    window.addEventListener('keydown', handleKey)
-
-    return () => {
-      clearTimeout(focusTimer)
-      document.body.style.overflow = previousOverflow
-      window.removeEventListener('keydown', handleKey)
-    }
-  }, [saving, onClose])
+  const panelRef = useRef(null)
+  useFocusTrap(panelRef, true, saving ? undefined : onClose)
 
   function update(field, value) {
     setForm((current) => ({ ...current, [field]: value }))
@@ -96,6 +82,7 @@ export default function UserDialog({ mode = 'create', user, isSelf = false, onCl
       <div className="absolute inset-0 bg-choco/40" onClick={() => !saving && onClose()} />
 
       <form
+        ref={panelRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="user-dialog-title"
@@ -112,7 +99,7 @@ export default function UserDialog({ mode = 'create', user, isSelf = false, onCl
             onClick={onClose}
             disabled={saving}
             aria-label="Cerrar"
-            className="flex h-9 w-9 items-center justify-center text-choco/60 hover:bg-crema hover:text-choco"
+            className="flex h-9 w-9 items-center justify-center text-choco/75 hover:bg-crema hover:text-choco"
           >
             <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
               <path d="M6 6l12 12M18 6 6 18" />
@@ -125,6 +112,7 @@ export default function UserDialog({ mode = 'create', user, isSelf = false, onCl
             Nombre
             <input
               ref={firstField}
+              data-autofocus
               type="text"
               autoComplete="off"
               value={form.name}
@@ -163,7 +151,7 @@ export default function UserDialog({ mode = 'create', user, isSelf = false, onCl
               <button
                 type="button"
                 onClick={() => setShowPassword((visible) => !visible)}
-                className="absolute inset-y-0 right-0 mt-1 px-3 text-xs text-choco/60 hover:text-choco"
+                className="absolute inset-y-0 right-0 mt-1 px-3 text-xs text-choco/75 hover:text-choco"
               >
                 {showPassword ? 'Ocultar' : 'Mostrar'}
               </button>
@@ -171,7 +159,7 @@ export default function UserDialog({ mode = 'create', user, isSelf = false, onCl
             {errors.password ? (
               <span className="mt-1 block text-xs font-normal text-fresa-dark">{errors.password}</span>
             ) : (
-              <span className="mt-1 block text-xs font-normal text-choco/60">
+              <span className="mt-1 block text-xs font-normal text-choco/75">
                 {isEdit
                   ? 'Si la cambias, avísale a la persona de su nueva contraseña.'
                   : 'Compártela con la persona; podrá entrar con su correo y esta contraseña.'}
@@ -200,12 +188,12 @@ export default function UserDialog({ mode = 'create', user, isSelf = false, onCl
                   />
                   <span>
                     <span className="block font-medium">{label}</span>
-                    <span className="block text-xs text-choco/60">{ROLE_HELP[value]}</span>
+                    <span className="block text-xs text-choco/75">{ROLE_HELP[value]}</span>
                   </span>
                 </label>
               ))}
             </div>
-            {isSelf && <p className="mt-2 text-xs text-choco/60">No puedes quitarte el rol de administrador a ti mismo.</p>}
+            {isSelf && <p className="mt-2 text-xs text-choco/75">No puedes quitarte el rol de administrador a ti mismo.</p>}
           </fieldset>
         </div>
 
@@ -216,13 +204,13 @@ export default function UserDialog({ mode = 'create', user, isSelf = false, onCl
             </p>
           )}
           <div className="ml-auto flex gap-2">
-            <button type="button" onClick={onClose} disabled={saving} className="px-4 py-2.5 text-sm text-choco/70 hover:text-choco">
+            <button type="button" onClick={onClose} disabled={saving} className="px-4 py-2.5 text-sm text-choco/75 hover:text-choco">
               Cancelar
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="bg-fresa px-6 py-2.5 text-sm font-medium text-white transition-colors hover:bg-fresa-dark disabled:opacity-60"
+              className="bg-fresa-btn px-6 py-2.5 text-sm font-medium text-white transition-colors hover:bg-fresa-dark disabled:opacity-60"
             >
               {saving ? 'Guardando…' : isEdit ? 'Guardar cambios' : 'Crear usuario'}
             </button>

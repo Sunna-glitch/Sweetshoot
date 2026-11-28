@@ -24,7 +24,9 @@ function PhotoColumn({ photos, className }) {
   )
 }
 
-export default function AuthLayout({ title, subtitle, children }) {
+// heroTitle / heroText: título grande sobre el panel de fotos (escritorio).
+// flipped: pone el panel de fotos a la derecha (registro). compact: título algo menor.
+export default function AuthLayout({ title, subtitle, heroTitle, heroText, compact = false, flipped = false, children }) {
   const { siteImages } = useCatalog()
   const collageRef = useRef(null)
   const topWaveRef = useRef(null)
@@ -37,11 +39,17 @@ export default function AuthLayout({ title, subtitle, children }) {
   )
 
   return (
-    <div className="min-h-svh bg-crema text-choco lg:grid lg:grid-cols-[1.1fr_1fr]">
+    <div
+      className={`min-h-svh bg-crema text-choco lg:grid ${
+        flipped ? 'lg:grid-cols-[1fr_1.1fr]' : 'lg:grid-cols-[1.1fr_1fr]'
+      }`}
+    >
       <aside
         ref={collageRef}
         aria-hidden="true"
-        className="relative hidden h-svh overflow-hidden bg-choco lg:sticky lg:top-0 lg:block"
+        className={`auth-brand relative hidden h-svh overflow-hidden bg-choco lg:sticky lg:top-0 lg:block ${
+          flipped ? 'lg:order-2' : ''
+        }`}
       >
         <div className="grid h-full grid-cols-3 gap-3 p-3">
           <PhotoColumn photos={columns[0]} className="marquee-up" />
@@ -59,12 +67,19 @@ export default function AuthLayout({ title, subtitle, children }) {
         </div>
         <ChocolateSplash position="bottom" className="bottom-[50px]" />
 
+        {heroTitle && (
+          <div className="rise absolute bottom-24 left-8 right-8 max-w-md bg-choco/90 p-6 text-white [animation-delay:500ms]">
+            <p className={`font-bold leading-none tracking-tight ${compact ? 'text-4xl' : 'text-5xl'}`}>{heroTitle}</p>
+            {heroText && <p className="mt-3 text-sm leading-relaxed text-white">{heroText}</p>}
+          </div>
+        )}
+
         <p className="rise absolute bottom-3 left-6 right-6 text-sm font-semibold text-crema [animation-delay:700ms]">
           Postres hechos en casa y pines de edición limitada.
         </p>
       </aside>
 
-      <main className="relative flex min-h-svh flex-col overflow-hidden">
+      <main className={`auth-form relative flex min-h-svh flex-col overflow-hidden ${flipped ? 'lg:order-1' : ''}`}>
         <div aria-hidden="true" className="relative overflow-hidden bg-choco pb-6 pt-2 lg:hidden">
           <div className="marquee-left flex w-max gap-2">
             {[...allPhotos, ...allPhotos].map((src, index) => (
@@ -82,7 +97,7 @@ export default function AuthLayout({ title, subtitle, children }) {
                 <p className="rise text-3xl leading-none tracking-tight [animation-delay:150ms]">
                   {BRAND_NAME}
                 </p>
-                <p className="rise mt-2 text-xs tracking-[0.25em] text-fresa [animation-delay:250ms]">
+                <p className="rise mt-2 text-xs tracking-[0.25em] text-fresa-dark [animation-delay:250ms]">
                   {BRAND_SLOGAN}
                 </p>
               </div>
@@ -90,7 +105,7 @@ export default function AuthLayout({ title, subtitle, children }) {
 
             <div className="rise mt-7 [animation-delay:380ms]">
               <h1 className="text-2xl font-bold tracking-tight">{title}</h1>
-              {subtitle && <p className="mt-1 text-sm text-choco/70">{subtitle}</p>}
+              {subtitle && <p className="mt-1 text-sm text-choco/75">{subtitle}</p>}
               <div className="mt-5">{children}</div>
             </div>
           </div>

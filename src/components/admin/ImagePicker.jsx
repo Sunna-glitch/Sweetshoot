@@ -1,5 +1,5 @@
 import { useId, useState } from 'react'
-import { imageSrc, prepareImage } from '../../utils/image.js'
+import { imageSrc, isSafeImageUrl, prepareImage } from '../../utils/image.js'
 
 // Muestra una imagen y permite cambiarla subiendo un archivo o pegando un enlace.
 export default function ImagePicker({ src, fallback, label, onChange, aspect = 'aspect-square', maxSize }) {
@@ -29,8 +29,8 @@ export default function ImagePicker({ src, fallback, label, onChange, aspect = '
     event.preventDefault()
     const value = url.trim()
 
-    if (!/^https?:\/\//i.test(value)) {
-      setError('El enlace debe empezar por http:// o https://')
+    if (!isSafeImageUrl(value) || value.startsWith('/')) {
+      setError('Pega un enlace que empiece por http:// o https:// (sin espacios ni comillas).')
       return
     }
 
@@ -53,7 +53,7 @@ export default function ImagePicker({ src, fallback, label, onChange, aspect = '
       <div className="mt-2 flex gap-2 text-xs">
         <label
           htmlFor={inputId}
-          className="flex-1 cursor-pointer border border-crema-deep bg-white px-2 py-1.5 text-center font-medium text-choco transition-colors hover:border-fresa hover:text-fresa"
+          className="flex-1 cursor-pointer border border-crema-deep bg-white px-2 py-1.5 text-center font-medium text-choco transition-colors hover:border-fresa hover:text-fresa-dark"
         >
           {busy ? 'Cargando…' : 'Subir'}
         </label>
@@ -69,7 +69,7 @@ export default function ImagePicker({ src, fallback, label, onChange, aspect = '
           type="button"
           onClick={() => setShowUrl((open) => !open)}
           aria-expanded={showUrl}
-          className="flex-1 border border-crema-deep bg-white px-2 py-1.5 font-medium text-choco transition-colors hover:border-fresa hover:text-fresa"
+          className="flex-1 border border-crema-deep bg-white px-2 py-1.5 font-medium text-choco transition-colors hover:border-fresa hover:text-fresa-dark"
         >
           Enlace
         </button>

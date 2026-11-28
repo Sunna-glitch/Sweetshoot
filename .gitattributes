@@ -1,0 +1,13 @@
+# Saltos de línea siempre LF en el repositorio y en las copias de trabajo,
+# así Windows y Mac/Linux no generan cambios ni avisos falsos.
+* text=auto eol=lf
+
+# Archivos binarios: no tocar.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.gif binary
+*.ico binary
+*.woff binary
+*.woff2 binary

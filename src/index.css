@@ -8,24 +8,26 @@
   --color-brown-dark: #4a2f27;
   --color-pink: #f4a3b8;
   --color-pink-strong: #d9728f;
-  --color-pink-dark: #c25f7c;
-  --color-pink-vivid: #e75a83;
-  --color-pink-vivid-dark: #d24a72;
+  --color-pink-dark: #a83e62;
+  --color-pink-vivid: #c9416b;
+  --color-pink-vivid-dark: #a83e62;
   --color-pink-bright: #ef7095;
   --color-cream: #f2dfc7;
   --color-cream-soft: #eed7bb;
 
   --color-ink: #634036;
   --color-navy: #d9728f;
-  --color-navy-dark: #c25f7c;
+  --color-navy-dark: #a83e62;
   --color-red: #d9728f;
   --color-line: #e4cdb5;
-  --color-muted: #9a7a6b;
+  --color-muted: #7d5d50;
 
   /* Interior de la tienda: paleta de marca Sweetshot */
   --color-frosting: #f4a3b8;
   --color-fresa: #d9728f;
-  --color-fresa-dark: #c25a78;
+  --color-fresa-dark: #a83e62;
+  /* Fondo de botones rosas con texto blanco (contraste 4,7:1). */
+  --color-fresa-btn: #c9416b;
   --color-choco: #5b3a2e;
   --color-choco-dark: #462c22;
   --color-crema: #fff1e0;
@@ -48,7 +50,7 @@ body {
   }
 
   .btn-primary {
-    @apply inline-flex w-full items-center justify-center gap-2 rounded-lg bg-pink-strong px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-pink-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-strong;
+    @apply inline-flex w-full items-center justify-center gap-2 rounded-lg bg-pink-vivid px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-pink-vivid-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-strong;
   }
 
   .btn-outline {
@@ -56,11 +58,11 @@ body {
   }
 
   .auth-label {
-    @apply mb-1.5 block text-[11px] font-medium uppercase tracking-[0.12em] text-brown/55;
+    @apply mb-1.5 block text-[11px] font-medium uppercase tracking-[0.12em] text-brown/75;
   }
 
   .auth-field {
-    @apply w-full rounded-[10px] border border-line bg-white px-3.5 py-3.5 text-[15px] text-brown outline-none transition-colors placeholder:text-muted/70 focus:border-pink-vivid focus:ring-2 focus:ring-pink-vivid/15;
+    @apply w-full rounded-[10px] border border-line bg-white px-3.5 py-3.5 text-[15px] text-brown outline-none transition-colors placeholder:text-brown/75 focus:border-pink-vivid focus:ring-2 focus:ring-pink-vivid/15;
   }
 
   .btn-red {
@@ -76,7 +78,7 @@ body {
   }
 
   .link {
-    @apply text-pink-strong underline-offset-4 hover:underline;
+    @apply text-pink-dark underline-offset-4 hover:underline;
   }
 
   .alert-error {

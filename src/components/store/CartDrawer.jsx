@@ -1,44 +1,47 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
+import useFocusTrap from '../../utils/useFocusTrap.js'
 import { Link } from 'react-router-dom'
-import { useCart } from '../../cart/cartContext.js'
+import { MAX_PER_PRODUCT, useCart } from '../../cart/cartContext.js'
 import { PICKUP_OPTIONS, formatPrice } from '../../data/products.js'
 import PinArt from './PinArt.jsx'
+
+// Fecha y hora mínima para recoger (ahora), en el formato del campo datetime-local.
+function minPickup() {
+  const now = new Date()
+  now.setMinutes(now.getMinutes() - now.getTimezoneOffset())
+  return now.toISOString().slice(0, 16)
+}
 
 // Panel lateral derecho con el carrito y el botón para reservar.
 export default function CartDrawer() {
   const { lines, total, open, closeCart, setQuantity, remove, checkout } = useCart()
   const [pickup, setPickup] = useState(PICKUP_OPTIONS[1].id)
+  const [notes, setNotes] = useState('')
+  const [pickupAt, setPickupAt] = useState('')
   const [busy, setBusy] = useState(false)
   const [result, setResult] = useState(null)
-  const closeButton = useRef(null)
-
-  useEffect(() => {
-    if (!open) return
-
-    closeButton.current?.focus()
-    const previousOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-
-    function handleKey(event) {
-      if (event.key === 'Escape') closeCart()
-    }
-    window.addEventListener('keydown', handleKey)
-
-    return () => {
-      document.body.style.overflow = previousOverflow
-      window.removeEventListener('keydown', handleKey)
-    }
-  }, [open, closeCart])
+  const panelRef = useRef(null)
 
   function handleClose() {
     closeCart()
     if (result?.ok) setResult(null)
   }
 
+  useFocusTrap(panelRef, open, handleClose)
+
   async function handleCheckout() {
     setBusy(true)
     setResult(null)
-    setResult(await checkout(pickup))
+    const outcome = await checkout({
+      pickup,
+      notes,
+      pickupAt: pickupAt ? new Date(pickupAt).toISOString() : null,
+    })
+    setResult(outcome)
+    if (outcome.ok) {
+      setNotes('')
+      setPickupAt('')
+    }
     setBusy(false)
   }
 
@@ -53,6 +56,7 @@ export default function CartDrawer() {
       />
 
       <aside
+        ref={panelRef}
         role="dialog"
         aria-label="Carrito"
         inert={!open}
@@ -63,11 +67,11 @@ export default function CartDrawer() {
         <div className="flex items-center justify-between border-b border-crema-deep px-5 py-4">
           <h2 className="text-lg font-bold">Tu carrito</h2>
           <button
-            ref={closeButton}
+            data-autofocus
             type="button"
             onClick={handleClose}
             aria-label="Cerrar carrito"
-            className="flex h-9 w-9 items-center justify-center text-choco/60 hover:bg-crema hover:text-choco"
+            className="flex h-9 w-9 items-center justify-center text-choco/75 hover:bg-crema hover:text-choco"
           >
             <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
               <path d="M6 6l12 12M18 6 6 18" />
@@ -78,7 +82,7 @@ export default function CartDrawer() {
         {result?.ok ? (
           <div className="flex flex-1 flex-col justify-center px-6 text-center">
             <p className="text-2xl font-bold">¡Pedido #{result.orderId} reservado!</p>
-            <p className="mt-2 text-sm text-choco/70">
+            <p className="mt-2 text-sm text-choco/75">
               Te avisaremos por correo cuando esté listo para recoger. Pagas al recoger.
             </p>
             <Link
@@ -92,7 +96,7 @@ export default function CartDrawer() {
         ) : empty ? (
           <div className="flex flex-1 flex-col items-center justify-center px-6 text-center">
             <p className="font-semibold">Tu carrito está vacío</p>
-            <p className="mt-1 text-sm text-choco/60">Añade postres o pines desde la tienda.</p>
+            <p className="mt-1 text-sm text-choco/75">Añade postres o pines desde la tienda.</p>
           </div>
         ) : (
           <>
@@ -109,11 +113,15 @@ export default function CartDrawer() {
                   <div className="min-w-0 flex-1">
                     <p className="font-medium">{line.product?.name ?? 'Producto no disponible'}</p>
                     {line.product && (
-                      <p className="text-sm text-choco/60">{formatPrice(line.product.price)} c/u</p>
+                      <p className="text-sm text-choco/75">{formatPrice(line.product.price)} c/u</p>
                     )}
                     {!line.available && <p className="mt-1 text-xs text-fresa-dark">Ya no está disponible.</p>}
                     {line.available && line.tooMany && (
-                      <p className="mt-1 text-xs text-fresa-dark">Solo quedan {line.product.stock}.</p>
+                      <p className="mt-1 text-xs text-fresa-dark">
+                        {line.product.stock < MAX_PER_PRODUCT
+                          ? `Solo quedan ${line.product.stock}.`
+                          : `Máximo ${MAX_PER_PRODUCT} por pedido.`}
+                      </p>
                     )}
 
                     <div className="mt-2 flex items-center gap-3">
@@ -130,7 +138,7 @@ export default function CartDrawer() {
                         <button
                           type="button"
                           onClick={() => setQuantity(line.productId, line.quantity + 1)}
-                          disabled={!line.product || line.quantity >= line.product.stock}
+                          disabled={!line.product || line.quantity >= Math.min(line.product.stock, MAX_PER_PRODUCT)}
                           aria-label={`Añadir uno de ${line.product?.name ?? 'producto'}`}
                           className="h-7 w-7 hover:bg-crema disabled:opacity-40"
                         >
@@ -140,7 +148,7 @@ export default function CartDrawer() {
                       <button
                         type="button"
                         onClick={() => remove(line.productId)}
-                        className="text-xs text-choco/60 underline-offset-4 hover:text-fresa hover:underline"
+                        className="text-xs text-choco/75 underline-offset-4 hover:text-fresa-dark hover:underline"
                       >
                         Quitar
                       </button>
@@ -155,7 +163,7 @@ export default function CartDrawer() {
 
             <div className="border-t border-crema-deep bg-crema px-5 py-4">
               <fieldset>
-                <legend className="text-xs font-medium uppercase tracking-wider text-fresa">Modalidad</legend>
+                <legend className="text-xs font-medium uppercase tracking-wider text-fresa-dark">Modalidad</legend>
                 <div className="mt-2 flex gap-4">
                   {PICKUP_OPTIONS.map((option) => (
                     <label key={option.id} className="flex cursor-pointer items-center gap-2 text-sm">
@@ -173,8 +181,31 @@ export default function CartDrawer() {
                 </div>
               </fieldset>
 
+              <label className="mt-4 block text-xs font-medium uppercase tracking-wider text-fresa-dark">
+                ¿Cuándo pasas? <span className="normal-case tracking-normal text-choco/75">(opcional)</span>
+                <input
+                  type="datetime-local"
+                  value={pickupAt}
+                  min={minPickup()}
+                  onChange={(event) => setPickupAt(event.target.value)}
+                  className="mt-1 block w-full border border-crema-deep bg-white px-3 py-2 text-sm normal-case tracking-normal text-choco outline-none focus:border-fresa"
+                />
+              </label>
+
+              <label className="mt-3 block text-xs font-medium uppercase tracking-wider text-fresa-dark">
+                Notas <span className="normal-case tracking-normal text-choco/75">(opcional)</span>
+                <textarea
+                  rows={2}
+                  maxLength={300}
+                  value={notes}
+                  onChange={(event) => setNotes(event.target.value)}
+                  placeholder="Ej. sin chile, es para regalo…"
+                  className="mt-1 block w-full resize-none border border-crema-deep bg-white px-3 py-2 text-sm normal-case tracking-normal text-choco outline-none placeholder:text-choco/75 focus:border-fresa"
+                />
+              </label>
+
               <div className="mt-4 flex items-baseline justify-between">
-                <span className="text-sm text-choco/70">Total</span>
+                <span className="text-sm text-choco/75">Total</span>
                 <span className="text-2xl font-bold">{formatPrice(total)}</span>
               </div>
 
@@ -182,12 +213,14 @@ export default function CartDrawer() {
                 type="button"
                 onClick={handleCheckout}
                 disabled={busy || blocked}
-                className="mt-4 w-full bg-fresa px-5 py-3 text-sm font-medium text-white transition-colors hover:bg-fresa-dark disabled:cursor-not-allowed disabled:opacity-60"
+                className="mt-4 w-full bg-fresa-btn px-5 py-3 text-sm font-medium text-white transition-colors hover:bg-fresa-dark disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {busy ? 'Reservando…' : 'Reservar pedido'}
               </button>
-              <p className="mt-2 text-center text-xs text-choco/60">
-                {blocked ? 'Ajusta las cantidades marcadas para continuar.' : 'Pagas al recoger.'}
+              <p className="mt-2 text-center text-xs text-choco/75">
+                {blocked
+                  ? 'Ajusta las cantidades marcadas para continuar.'
+                  : 'Pagas al recoger. Si no lo preparamos en 24 h, se cancela solo.'}
               </p>
 
               {result && !result.ok && (

@@ -7,6 +7,15 @@ function normalizePhone(value) {
   return digits.startsWith('+') ? digits : `+${digits}`
 }
 
+// Métodos de acceso activados en Supabase, por ejemplo VITE_AUTH_PROVIDERS=google,apple
+// (ver docs/SUPABASE.md). Sin configurar no se muestra ningún botón.
+const ENABLED = new Set(
+  (import.meta.env.VITE_AUTH_PROVIDERS ?? '')
+    .split(',')
+    .map((name) => name.trim().toLowerCase())
+    .filter(Boolean),
+)
+
 export default function AuthProviders({ compact = false }) {
   const { loginWithProvider, sendPhoneCode, verifyPhoneCode } = useAuth()
   const [showPhone, setShowPhone] = useState(false)
@@ -54,15 +63,22 @@ export default function AuthProviders({ compact = false }) {
     }
   }
 
+  if (ENABLED.size === 0) return null
+
   return (
     <div className={compact ? 'mt-5 sm:mt-6' : 'mt-6 sm:mt-7'}>
       <div className="flex items-center gap-3">
         <span aria-hidden="true" className="h-px flex-1 bg-line" />
-        <span className="text-[11px] text-brown/45">O continúa con</span>
+        <span className="text-[11px] text-brown/75">O continúa con</span>
         <span aria-hidden="true" className="h-px flex-1 bg-line" />
       </div>
 
-      <div className="mt-4 grid grid-cols-3 gap-2.5 sm:gap-3">
+      <div
+        className={`mt-4 grid gap-2.5 sm:gap-3 ${
+          ENABLED.size === 1 ? 'grid-cols-1' : ENABLED.size === 2 ? 'grid-cols-2' : 'grid-cols-3'
+        }`}
+      >
+        {ENABLED.has('google') && (
         <button
           type="button"
           onClick={() => handleProvider('google')}
@@ -88,7 +104,9 @@ export default function AuthProviders({ compact = false }) {
           </svg>
           Google
         </button>
+        )}
 
+        {ENABLED.has('apple') && (
         <button
           type="button"
           onClick={() => handleProvider('apple')}
@@ -99,7 +117,9 @@ export default function AuthProviders({ compact = false }) {
           </svg>
           Apple
         </button>
+        )}
 
+        {ENABLED.has('phone') && (
         <button
           type="button"
           onClick={openPhone}
@@ -120,6 +140,7 @@ export default function AuthProviders({ compact = false }) {
           </svg>
           Teléfono
         </button>
+        )}
       </div>
 
       {showPhone && (

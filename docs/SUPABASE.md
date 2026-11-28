@@ -2,12 +2,13 @@
 
 Sweetshot usa **Supabase** para:
 
-- **Cuentas**: registro e inicio de sesión (correo; Google, Apple y teléfono son opcionales).
-- **Base de datos**: productos, precios, cantidades, imágenes del sitio y pedidos.
-- **Almacenamiento**: las fotos que sube el administrador.
-- **Función de correo**: avisa al cliente cuando su pedido está listo (con **Resend**).
+- **Cuentas**: registro, inicio de sesión y recuperación de contraseña (Google, Apple y teléfono son opcionales).
+- **Base de datos**: productos, imágenes del sitio, pedidos, perfiles y solicitudes de contacto.
+- **Almacenamiento**: las fotos que sube el administrador (máximo 5 MB, solo imágenes).
+- **Tareas programadas**: los pedidos pendientes caducan solos a las 24 h y devuelven el stock.
+- **Edge Functions**: correos de pedido (con **Brevo**) y gestión de cuentas del admin.
 
-Tiempo aproximado: 15 minutos.
+Tiempo aproximado: 20 minutos.
 
 ---
 
@@ -17,26 +18,31 @@ Tiempo aproximado: 15 minutos.
 2. **New project** → nombre `sweetshot`, elige la región más cercana y guarda la contraseña de la base de datos en un lugar seguro.
 3. Espera a que termine de crearse (1-2 minutos).
 
-## 2. Crear las tablas
+## 2. Crear las tablas (SQL, en orden)
 
-1. En el menú de la izquierda: **SQL Editor** → **New query**.
-2. Copia **todo** el contenido de [`supabase/migrations/20261124000000_inicial.sql`](../supabase/migrations/20261124000000_inicial.sql), pégalo y pulsa **Run**.
-3. Debe decir *Success*. En **Table Editor** verás `profiles`, `products`, `site_settings`, `orders` y `order_items`, con los 7 productos de ejemplo.
+En **SQL Editor → New query**, pega el contenido **completo** de cada archivo y pulsa **Run**, uno detrás de otro y en este orden:
 
-4. Repite lo mismo, en una consulta nueva, con [`supabase/migrations/20261125000000_admin_carrito_pedidos.sql`](../supabase/migrations/20261125000000_admin_carrito_pedidos.sql) (gestión de roles desde la app, cancelar pedidos y productos ocultos).
+| # | Archivo | Qué hace |
+|---|---|---|
+| 1 | [`20261124000000_inicial.sql`](../supabase/migrations/20261124000000_inicial.sql) | Tablas, permisos, imágenes y productos de ejemplo |
+| 2 | [`20261125000000_admin_carrito_pedidos.sql`](../supabase/migrations/20261125000000_admin_carrito_pedidos.sql) | Roles desde la app, cancelar pedidos, productos ocultos |
+| 3 | [`20261128000000_seguridad_y_funciones.sql`](../supabase/migrations/20261128000000_seguridad_y_funciones.sql) | Caducidad de pedidos (pg_cron), límites, notas y hora de recogida, teléfono, contacto, límites de imágenes y permisos |
 
-> Cada script se ejecuta **una sola vez** y en orden. Si lo vuelves a ejecutar dará errores de "ya existe".
+Cada uno debe decir *Success*.
+
+> Cada script se ejecuta **una sola vez** y en orden. Si lo vuelves a ejecutar dará errores de "ya existe". Los cambios nuevos van siempre en un archivo nuevo.
 
 ## 3. Conectar la app
 
-1. **Project Settings → API** (o **Data API**). Copia:
+1. **Project Settings → API Keys** (o **Data API**). Copia:
    - **Project URL**
-   - **anon public** key (la pública; **nunca** la `service_role`).
-2. En la carpeta del proyecto crea el archivo **`.env.local`** (puedes copiar `.env.example`):
+   - la clave **publishable** / **anon public** (la pública; **nunca** la `service_role` ni la `secret`).
+2. En la carpeta del proyecto crea **`.env.local`** (puedes copiar `.env.example`):
 
    ```
    VITE_SUPABASE_URL=https://xxxxxxxx.supabase.co
-   VITE_SUPABASE_ANON_KEY=eyJhbGciOi...
+   VITE_SUPABASE_ANON_KEY=sb_publishable_...
+   VITE_AUTH_PROVIDERS=
    ```
 
 3. Reinicia la app (`npm run dev`). `.env.local` no se sube a GitHub; pásale los mismos valores a tu compañero por privado.
@@ -45,65 +51,99 @@ Tiempo aproximado: 15 minutos.
 
 En **Authentication**:
 
-- **URL Configuration** → *Site URL*: `http://localhost:5173` (cuando publiquéis la web, cambia esto por la dirección real y añádela también en *Redirect URLs*).
-- **Sign In / Providers → Email**: mientras desarrolláis podéis desactivar **Confirm email** para entrar sin confirmar el correo. En producción conviene dejarlo activado.
+- **URL Configuration**
+  - *Site URL*: `http://localhost:5173` (al publicar, la dirección real).
+  - *Redirect URLs*: añade `http://localhost:5173/**` (y, al publicar, `https://tudominio.com/**`). Sin esto, el enlace de **recuperar contraseña** no funciona.
+- **Sign In / Providers → Email → Confirm email**: puede estar desactivado mientras desarrolláis, pero **actívalo antes de publicar** (ver `docs/PUBLICAR.md`).
+- (Recomendado al publicar) **Attack Protection → CAPTCHA**: activa hCaptcha o Cloudflare Turnstile para frenar registros automáticos.
 
-## 5. Crear el administrador y los empleados
+## 5. Crear el primer administrador
 
-Todas las cuentas nuevas son **clientes**. Para dar otro rol:
+Todas las cuentas nuevas son **clientes**. Para el primer administrador:
 
-1. Regístrate en la app con el correo que será administrador (y los de los empleados).
-2. En **SQL Editor** ejecuta, cambiando los correos:
+1. Regístrate en la app (o crea el usuario en **Authentication → Users → Add user**, marcando *Auto Confirm User*).
+2. En **SQL Editor**:
 
    ```sql
-   update public.profiles set role = 'admin'  where email = 'admin@tu-correo.com';
-   update public.profiles set role = 'seller' where email = 'empleado@tu-correo.com';
+   update public.profiles set role = 'admin' where email = 'tu-correo@ejemplo.com';
    ```
 
-3. Cierra sesión y vuelve a entrar:
-   - **admin** → va a `/admin` (imágenes, precios y cantidades) y también puede ver `/pedidos`.
-   - **seller** (empleado) → va a `/pedidos`.
-   - **buyer** (cliente) → va a la tienda.
+3. Cierra sesión y vuelve a entrar → irás a `/admin`.
 
-Una vez tengas el primer administrador, **los demás roles se cambian desde la app**: *Administración → pestaña Equipo*, elige el rol de cada cuenta en la lista.
+Después, **todo lo demás se hace desde la app**: *Administración → Equipo* (crear cuentas, cambiar roles, desactivar). Nadie puede cambiarse el rol a sí mismo.
 
-> Desde la app nadie puede cambiarse el rol a sí mismo: lo impide la base de datos.
+| Rol | Al entrar va a… |
+|---|---|
+| Cliente (`buyer`) | La tienda |
+| Empleado (`seller`) | `/pedidos` |
+| Administrador (`admin`) | `/admin` (y puede ver `/pedidos`) |
 
-## 6. Gestión de cuentas desde el admin (función `admin-users`)
+## 6. Edge Functions
 
-Para que el administrador pueda **crear usuarios, cambiar su correo o contraseña y desactivarlos** desde *Administración → Equipo*, publica la función `admin-users` (no necesita secretos: usa los que Supabase ya tiene):
+Hay dos funciones en `supabase/functions/`. Publícalas desde **Edge Functions → Deploy a new function → Via Editor** (nombre exacto + pegar el código + *Deploy*) o desde la terminal (sección 9).
 
-- **Desde el panel**: *Edge Functions → Deploy a new function → Via Editor*, nombre **`admin-users`**, pega el contenido de [`supabase/functions/admin-users/index.ts`](../supabase/functions/admin-users/index.ts) y pulsa *Deploy*.
-- **Desde la terminal**: `npx supabase functions deploy admin-users --project-ref TU_PROJECT_REF`
+> **Después de publicar cada una**: entra en la función → **Settings** → desactiva **Verify JWT with legacy secret** → *Save changes*.
+> Ese filtro solo deja pasar tokens firmados con la clave antigua del proyecto, y las sesiones se firman con la clave nueva (ECC). Con él activado, cualquier usuario con sesión recibiría *Invalid JWT*.
+> Las funciones no quedan abiertas: las dos comprueban la sesión y el rol por su cuenta (401 sin sesión, 403 sin permiso). Es lo que recomienda el propio panel de Supabase.
 
-> La función comprueba que quien la llama es administrador antes de hacer nada. La clave de servicio que usa vive solo en el servidor de Supabase.
+### `admin-users` (gestión de cuentas)
 
-## 7. Correo "tu pedido está listo" (Resend)
+Permite al administrador crear, editar y desactivar cuentas. No necesita secretos: usa los que Supabase ya tiene. Comprueba que quien la llama es administrador antes de hacer nada.
 
-1. Crea una cuenta en <https://resend.com> → **API Keys** → crea una clave.
-2. En Supabase: **Edge Functions → Secrets** y añade:
-   - `RESEND_API_KEY` = la clave de Resend
-   - `EMAIL_FROM` = `Sweetshot <onboarding@resend.dev>` (para pruebas)
-3. Publica la función. Dos opciones:
-   - **Desde el panel**: *Edge Functions → Deploy a new function → Via Editor*, nombre **`order-ready`**, pega el contenido de [`supabase/functions/order-ready/index.ts`](../supabase/functions/order-ready/index.ts) y pulsa *Deploy*.
-   - **Desde la terminal** (necesita `npx` y tu cuenta):
+### `order-email` (correos de pedido)
 
-     ```bash
-     npx supabase login
-     npx supabase functions deploy order-ready --project-ref TU_PROJECT_REF
-     ```
+Envía al cliente: **confirmación al reservar**, **"tu pedido está listo"** y **aviso de cancelación**. Cada correo solo se envía en su estado y una vez. Los envía **Brevo** (plan gratis: 300 correos al día).
 
-> **Importante sobre Resend**: con `onboarding@resend.dev` solo puedes enviar correos **a tu propio correo** (el de tu cuenta de Resend). Para enviar a cualquier cliente hay que verificar un dominio propio en Resend (*Domains*) y poner, por ejemplo, `EMAIL_FROM = Sweetshot <pedidos@tudominio.com>`.
+1. Crea una cuenta gratis en <https://www.brevo.com> y completa los datos que pide al empezar (sin eso no deja enviar).
+2. **Verifica el remitente**: menú de tu cuenta (arriba a la derecha) → **Senders, Domains & Dedicated IPs** → **Senders** → **Add a sender**. Pon el nombre `Sweetshot` y el correo desde el que saldrán los avisos. Brevo manda un mensaje a ese correo para confirmarlo.
+3. **Crea la clave API**: menú de tu cuenta → **SMTP & API** → pestaña **API Keys** → **Generate a new API key** (nombre `sweetshot`). Cópiala en ese momento: empieza por `xkeysib-` y no se vuelve a mostrar.
+4. **Revisa el bloqueo de IP**: menú de tu cuenta → **Security** → **Authorised IPs**. Si está activado el bloqueo de IP desconocidas, desactívalo: Supabase envía desde direcciones que cambian y Brevo rechazaría los correos.
+5. En Supabase, **Edge Functions → Secrets** → añade:
+   - `BREVO_API_KEY` = la clave de Brevo
+   - `EMAIL_FROM` = `Sweetshot <el-correo-que-verificaste@ejemplo.com>`
+   - `TIME_ZONE` (opcional) = tu zona horaria, por ejemplo `America/Mexico_City`, para las horas del correo. Si no lo pones, usa `America/Santo_Domingo`.
+6. Publica la función con el nombre **`order-email`** y desactiva *Verify JWT with legacy secret* (ver arriba).
 
-## 8. (Opcional) Google, Apple y teléfono
+> **Remitente de Gmail, Hotmail…**: sirve para empezar, pero algunos correos pueden acabar en *spam*. Para vender de verdad conviene un dominio propio verificado en Brevo (ver `docs/PUBLICAR.md`).
 
-Los botones ya están conectados, pero cada método hay que activarlo en **Authentication → Sign In / Providers**:
+Si un correo no sale, el panel de pedidos muestra el motivo (clave no válida, remitente sin verificar, IP bloqueada…). El detalle completo queda en **Edge Functions → order-email → Logs**.
 
-- **Google**: necesita un *OAuth Client* de Google Cloud.
-- **Apple**: necesita una cuenta de Apple Developer (de pago).
-- **Teléfono**: necesita un proveedor de SMS (Twilio, MessageBird…), que cobra por mensaje.
+> Si antes publicaste `order-ready`, puedes borrarla: `order-email` la sustituye.
 
-Mientras no estén activados, al pulsarlos la app dice *"Este método de acceso aún no está activado"*.
+## 7. (Opcional) Google, Apple y teléfono
+
+Los botones solo aparecen si los activas en Supabase **y** los pones en `.env.local`:
+
+1. **Authentication → Sign In / Providers**:
+   - **Google**: necesita un *OAuth Client* de Google Cloud.
+   - **Apple**: necesita una cuenta de Apple Developer (de pago).
+   - **Teléfono**: necesita un proveedor de SMS (Twilio…), que cobra por mensaje. Ojo: quien entre solo con teléfono no tiene correo y no recibirá los avisos de pedido.
+2. En `.env.local`: `VITE_AUTH_PROVIDERS=google,apple` (los que hayas activado).
+
+## 8. Comprobar que todo está bien
+
+- **Table Editor**: existen `profiles`, `products`, `site_settings`, `orders`, `order_items` y `contact_requests`.
+- **Integrations → Cron** (o `select * from cron.job;`): existe la tarea `caducar-pedidos` cada 15 minutos.
+- **Edge Functions**: aparecen `admin-users` y `order-email`, las dos con *Verify JWT with legacy secret* desactivado, y en *Secrets* están `BREVO_API_KEY` y `EMAIL_FROM`.
+- En la app: haz un pedido de prueba → te llega la confirmación → márcalo como listo desde `/pedidos` → te llega el aviso.
+
+## 9. Desde la terminal (opcional, recomendado para el equipo)
+
+Con la herramienta oficial se aplican el SQL y las funciones sin copiar y pegar:
+
+```bash
+npx supabase login
+npx supabase init            # solo la primera vez (crea supabase/config.toml)
+npx supabase link --project-ref TU_PROJECT_REF
+npx supabase db push         # aplica las migraciones que falten
+npx supabase functions deploy admin-users --no-verify-jwt
+npx supabase functions deploy order-email --no-verify-jwt
+npx supabase secrets set BREVO_API_KEY=... EMAIL_FROM="Sweetshot <tucorreo@ejemplo.com>" TIME_ZONE=America/Santo_Domingo
+```
+
+`TU_PROJECT_REF` es la parte de la URL entre `https://` y `.supabase.co`.
+
+`--no-verify-jwt` deja desactivado el filtro de la sección 6. Sin esa opción, cada despliegue desde la terminal lo vuelve a activar.
 
 ---
 
@@ -111,13 +151,15 @@ Mientras no estén activados, al pulsarlos la app dice *"Este método de acceso 
 
 | Qué | Dónde |
 |---|---|
-| Esquema, permisos (RLS) y datos iniciales | `supabase/migrations/20261124000000_inicial.sql` |
-| Conexión con Supabase | `src/lib/supabase.js` |
-| Cuentas y roles | `src/auth/AuthProvider.jsx` |
+| Esquema, permisos (RLS), funciones y tareas | `supabase/migrations/*.sql` |
+| Conexión con Supabase y Edge Functions | `src/lib/supabase.js`, `src/lib/functions.js` |
+| Cuentas, perfil y contraseña | `src/auth/AuthProvider.jsx` |
 | Productos e imágenes del sitio | `src/catalog/CatalogProvider.jsx` |
-| Pedidos | `src/orders/api.js` y la función `place_order` del SQL |
-| Correo de pedido listo | `supabase/functions/order-ready/index.ts` |
+| Carrito (por cuenta) | `src/cart/CartProvider.jsx` |
+| Pedidos | `src/orders/api.js` y las funciones `place_order`, `cancel_order`, `set_order_status` del SQL |
+| Correos de pedido | `supabase/functions/order-email/index.ts` |
 | Crear y editar cuentas (admin) | `supabase/functions/admin-users/index.ts` |
 
-- **Precios y stock seguros**: el pedido se crea con la función `place_order`, que toma los precios de la base de datos (no del navegador) y descuenta el stock en el mismo paso, así no se vende más de lo que hay.
-- **Tiempo real**: si el administrador cambia un precio o alguien compra, la tienda de todos los clientes se actualiza sola; los pedidos nuevos aparecen solos en el panel del empleado.
+- **Precios y stock seguros**: `place_order` toma los precios de la base de datos y descuenta el stock en el mismo paso. Máximo 20 unidades por producto y 3 pedidos pendientes por cliente.
+- **Caducidad**: los pedidos pendientes caducan a las 24 h (de la hora de recogida, si la hay) y devuelven el stock. Se cambia en la función `order_expiry_hours()`.
+- **Tiempo real**: cambios de productos, imágenes, pedidos y solicitudes aparecen solos en todas las pantallas.

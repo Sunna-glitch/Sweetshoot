@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useCart } from '../../cart/cartContext.js'
+import { MAX_PER_PRODUCT, useCart } from '../../cart/cartContext.js'
 import { formatPrice } from '../../data/products.js'
 import PinArt from './PinArt.jsx'
 
@@ -18,7 +18,7 @@ export default function ProductCarousel({ products }) {
   if (!current) return null
 
   const soldOut = current.stock === 0
-  const maxQuantity = Math.max(1, current.stock)
+  const maxQuantity = Math.max(1, Math.min(current.stock, MAX_PER_PRODUCT))
   const holdSlide = paused || Boolean(message)
 
   function goTo(next) {
@@ -61,17 +61,17 @@ export default function ProductCarousel({ products }) {
         </div>
 
         <div className="border-crema-deep p-6 md:border-x md:p-8">
-          <p className="text-xs font-medium uppercase tracking-wider text-fresa">
+          <p className="text-xs font-medium uppercase tracking-wider text-fresa-dark">
             {current.category === 'pines' ? 'Pines' : 'Postres'}
           </p>
           <h3 className="mt-2 text-2xl font-semibold tracking-tight text-choco">{current.name}</h3>
-          <p className="mt-3 text-sm leading-relaxed text-choco/70">{current.description}</p>
+          <p className="mt-3 text-sm leading-relaxed text-choco/75">{current.description}</p>
         </div>
 
         <div className="flex flex-col bg-crema p-6 md:p-8">
-          <p className="text-xs font-medium uppercase tracking-wider text-fresa">Precio y compra</p>
+          <p className="text-xs font-medium uppercase tracking-wider text-fresa-dark">Precio y compra</p>
           <p className="mt-2 text-3xl font-semibold text-choco">{formatPrice(current.price)}</p>
-          <p className="mt-1 text-xs text-choco/70">
+          <p className="mt-1 text-xs text-choco/75">
             {current.stock === 0 ? 'Agotado por ahora' : `Quedan ${current.stock}`}
           </p>
 
@@ -107,13 +107,13 @@ export default function ProductCarousel({ products }) {
             type="button"
             onClick={handleAdd}
             disabled={soldOut}
-            className="mt-6 bg-fresa px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-fresa-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fresa disabled:cursor-not-allowed disabled:bg-choco/30"
+            className="mt-6 bg-fresa-btn px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-fresa-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fresa disabled:cursor-not-allowed disabled:bg-choco/30"
           >
             {soldOut ? 'Agotado' : 'Añadir al carrito'}
           </button>
 
           {!soldOut && !message && (
-            <p className="mt-2 text-xs text-choco/60">Pagas al recoger.</p>
+            <p className="mt-2 text-xs text-choco/75">Pagas al recoger.</p>
           )}
 
           {message && (
@@ -124,7 +124,7 @@ export default function ProductCarousel({ products }) {
               }`}
             >
               {message.text}{' '}
-              <button type="button" onClick={openCart} className="font-semibold text-fresa underline-offset-4 hover:underline">
+              <button type="button" onClick={openCart} className="font-semibold text-fresa-dark underline-offset-4 hover:underline">
                 Ver carrito
               </button>
             </p>
@@ -140,7 +140,7 @@ export default function ProductCarousel({ products }) {
             aria-hidden="true"
             onAnimationEnd={() => goTo(index + 1)}
             style={{ animationDuration: `${INTERVAL_MS}ms` }}
-            className={`carousel-progress absolute inset-x-0 -top-px h-0.5 bg-fresa ${
+            className={`carousel-progress absolute inset-x-0 -top-px h-0.5 bg-fresa-btn ${
               holdSlide ? 'is-paused' : ''
             }`}
           />
@@ -148,7 +148,7 @@ export default function ProductCarousel({ products }) {
             type="button"
             onClick={() => goTo(index - 1)}
             aria-label="Producto anterior"
-            className="flex h-8 w-8 items-center justify-center text-choco/60 transition-colors hover:bg-crema hover:text-fresa"
+            className="flex h-8 w-8 items-center justify-center text-choco/75 transition-colors hover:bg-crema hover:text-fresa-dark"
           >
             <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="m15 6-6 6 6 6" />
@@ -164,7 +164,7 @@ export default function ProductCarousel({ products }) {
                 aria-label={`Ver ${product.name}`}
                 aria-current={position === index ? 'true' : undefined}
                 className={`h-1.5 transition-all ${
-                  position === index ? 'w-6 bg-fresa' : 'w-3 bg-crema-deep hover:bg-fresa/40'
+                  position === index ? 'w-6 bg-fresa-btn' : 'w-3 bg-crema-deep hover:bg-fresa/40'
                 }`}
               />
             ))}
@@ -174,7 +174,7 @@ export default function ProductCarousel({ products }) {
             type="button"
             onClick={() => goTo(index + 1)}
             aria-label="Producto siguiente"
-            className="flex h-8 w-8 items-center justify-center text-choco/60 transition-colors hover:bg-crema hover:text-fresa"
+            className="flex h-8 w-8 items-center justify-center text-choco/75 transition-colors hover:bg-crema hover:text-fresa-dark"
           >
             <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="m9 6 6 6-6 6" />

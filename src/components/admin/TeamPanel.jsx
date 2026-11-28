@@ -5,7 +5,7 @@ import UserDialog from './UserDialog.jsx'
 
 const ROLE_STYLES = {
   admin: 'bg-choco text-white',
-  seller: 'bg-fresa text-white',
+  seller: 'bg-fresa-btn text-white',
   buyer: 'bg-crema text-choco',
 }
 
@@ -79,8 +79,8 @@ export default function TeamPanel({ currentUserId }) {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h2 className="text-2xl font-bold tracking-tight">Equipo y clientes</h2>
-          <p className="mt-1 text-sm text-choco/70">
-            {people.length} cuentas · {staff} del personal.
+          <p className="mt-1 text-sm text-choco/75">
+            {people.length} {people.length === 1 ? 'cuenta' : 'cuentas'} · {staff} del personal.
           </p>
         </div>
         <button
@@ -128,7 +128,7 @@ export default function TeamPanel({ currentUserId }) {
       )}
 
       {loading ? (
-        <p className="mt-6 text-sm text-choco/60">Cargando cuentas…</p>
+        <p className="mt-6 text-sm text-choco/75">Cargando cuentas…</p>
       ) : (
         <ul className="mt-4 divide-y divide-crema-deep border-y border-crema-deep bg-white">
           {visible.map((person) => {
@@ -141,10 +141,10 @@ export default function TeamPanel({ currentUserId }) {
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-medium">
                     {person.name || 'Sin nombre'}
-                    {isMe && <span className="ml-2 text-xs text-fresa">(tú)</span>}
-                    {!person.active && <span className="ml-2 text-xs text-choco/60">· desactivada</span>}
+                    {isMe && <span className="ml-2 text-xs text-fresa-dark">(tú)</span>}
+                    {!person.active && <span className="ml-2 text-xs text-choco/75">· desactivada</span>}
                   </p>
-                  <p className="truncate text-sm text-choco/60">
+                  <p className="truncate text-sm text-choco/75">
                     {person.email || 'Sin correo'}
                     {person.created_at && ` · desde ${dateFormat.format(new Date(person.created_at))}`}
                   </p>
@@ -167,7 +167,7 @@ export default function TeamPanel({ currentUserId }) {
                       type="button"
                       onClick={() => toggleActive(person)}
                       disabled={working === person.id}
-                      className="px-3 py-1.5 text-xs text-choco/60 hover:text-fresa disabled:opacity-60"
+                      className="px-3 py-1.5 text-xs text-choco/75 hover:text-fresa-dark disabled:opacity-60"
                     >
                       {person.active ? 'Desactivar' : 'Activar'}
                     </button>
@@ -176,7 +176,7 @@ export default function TeamPanel({ currentUserId }) {
               </li>
             )
           })}
-          {visible.length === 0 && <li className="px-4 py-6 text-sm text-choco/60">No hay cuentas que coincidan.</li>}
+          {visible.length === 0 && <li className="px-4 py-6 text-sm text-choco/75">No hay cuentas que coincidan.</li>}
         </ul>
       )}
 

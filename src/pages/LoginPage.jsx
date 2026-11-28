@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Navigate, useLocation, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/authContext.js'
 import AuthLayout from '../components/AuthLayout.jsx'
 import AuthProviders from '../components/AuthProviders.jsx'
@@ -61,7 +61,7 @@ export default function LoginPage() {
               strokeWidth="1.6"
               strokeLinecap="round"
               strokeLinejoin="round"
-              className="pointer-events-none absolute left-3.5 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-brown/40"
+              className="pointer-events-none absolute left-3.5 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-brown/75"
               aria-hidden="true"
             >
               <rect x="3" y="5" width="18" height="14" rx="2" />
@@ -92,7 +92,7 @@ export default function LoginPage() {
               strokeWidth="1.6"
               strokeLinecap="round"
               strokeLinejoin="round"
-              className="pointer-events-none absolute left-3.5 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-brown/40"
+              className="pointer-events-none absolute left-3.5 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-brown/75"
               aria-hidden="true"
             >
               <rect x="4.5" y="10" width="15" height="10" rx="2" />
@@ -112,7 +112,7 @@ export default function LoginPage() {
               type="button"
               onClick={() => setShowPassword((visible) => !visible)}
               aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
-              className="absolute inset-y-0 right-0 flex items-center px-3.5 text-brown/40 transition-colors hover:text-brown"
+              className="absolute inset-y-0 right-0 flex items-center px-3.5 text-brown/75 transition-colors hover:text-brown"
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -142,6 +142,12 @@ export default function LoginPage() {
           </div>
         </div>
 
+        <p className="-mt-1 text-right text-sm">
+          <Link to="/recuperar" className="text-brown/75 underline-offset-4 hover:text-pink-dark hover:underline">
+            ¿Olvidaste tu contraseña?
+          </Link>
+        </p>
+
         {error && (
           <p key={attempt} role="alert" className="auth-error shake">
             {error}
@@ -167,12 +173,12 @@ export default function LoginPage() {
         </button>
       </form>
 
-      <p className="mt-4 text-sm text-brown/70">
+      <p className="mt-4 text-sm text-brown/75">
         ¿No tienes cuenta?{' '}
         <button
           type="button"
           onClick={() => waveNavigate('/registro', 'up')}
-          className="font-semibold text-pink-vivid underline underline-offset-4"
+          className="font-semibold text-pink-dark underline underline-offset-4"
         >
           Regístrate
         </button>

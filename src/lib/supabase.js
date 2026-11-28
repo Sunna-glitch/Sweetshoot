@@ -37,6 +37,9 @@ export function friendlyError(error) {
     [/rate limit|too many requests/i, 'Demasiados intentos. Espera un momento y vuelve a probar.'],
     [/provider is not enabled|unsupported provider/i, 'Este método de acceso aún no está activado.'],
     [/failed to fetch|network/i, 'No hay conexión con el servidor. Revisa tu internet.'],
+    [/could not find the function|schema cache|does not exist/i, 'Esta función aún no está activada en la base de datos: falta ejecutar el SQL nuevo (ver docs/SUPABASE.md).'],
+    [/new password should be different/i, 'La contraseña nueva debe ser distinta de la anterior.'],
+    [/auth session missing|session.*expired|invalid.*token/i, 'El enlace caducó. Pide uno nuevo.'],
   ]
 
   for (const [pattern, text] of known) {

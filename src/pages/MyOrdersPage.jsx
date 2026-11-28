@@ -4,13 +4,13 @@ import { useAuth } from '../auth/authContext.js'
 import BrandLogo from '../components/store/BrandLogo.jsx'
 import { formatPrice } from '../data/products.js'
 import { supabase } from '../lib/supabase.js'
-import { ORDER_STATUS, cancelOrder, listOrders } from '../orders/api.js'
+import { CANCEL_REASONS, ORDER_STATUS, cancelOrder, listOrders } from '../orders/api.js'
 
 const STATUS_STYLES = {
   pendiente: 'bg-crema text-choco',
-  listo: 'bg-fresa text-white',
+  listo: 'bg-fresa-btn text-white',
   entregado: 'bg-choco text-white',
-  cancelado: 'bg-white text-choco/50 border border-crema-deep',
+  cancelado: 'bg-white text-choco/75 border border-crema-deep',
 }
 
 const STATUS_HELP = {
@@ -37,7 +37,7 @@ export default function MyOrdersPage() {
 
   const refresh = useCallback(async () => {
     try {
-      setOrders(await listOrders(user.id))
+      setOrders((await listOrders({ customerId: user.id })).orders)
       setError('')
     } catch (problem) {
       setError(problem.message)
@@ -82,10 +82,10 @@ export default function MyOrdersPage() {
             <BrandLogo />
           </Link>
           <div className="ml-auto flex items-center gap-4 text-sm">
-            <Link to="/" className="text-choco/70 hover:text-fresa">
+            <Link to="/" className="text-choco/75 hover:text-fresa-dark">
               Volver a la tienda
             </Link>
-            <button type="button" onClick={logout} className="text-choco/70 hover:text-fresa">
+            <button type="button" onClick={logout} className="text-choco/75 hover:text-fresa-dark">
               Cerrar sesión
             </button>
           </div>
@@ -94,14 +94,14 @@ export default function MyOrdersPage() {
 
       <main className="mx-auto max-w-3xl px-4 pb-20 pt-10 sm:px-6">
         <h1 className="text-4xl font-bold tracking-tight">Mis pedidos</h1>
-        <p className="mt-1 text-sm text-choco/70">
+        <p className="mt-1 text-sm text-choco/75">
           El estado se actualiza solo. Cuando tu pedido esté listo también te llegará un correo.
         </p>
 
         {error && <p className="mt-6 border-l-2 border-fresa pl-3 text-sm text-fresa-dark">{error}</p>}
 
         {loading ? (
-          <p className="mt-10 text-sm text-choco/60">Cargando tus pedidos…</p>
+          <p className="mt-10 text-sm text-choco/75">Cargando tus pedidos…</p>
         ) : orders.length === 0 ? (
           <div className="mt-10 border border-crema-deep bg-white p-8 text-center">
             <p className="font-semibold">Todavía no has hecho ningún pedido</p>
@@ -116,7 +116,7 @@ export default function MyOrdersPage() {
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <p className="text-lg font-semibold">Pedido #{order.id}</p>
-                    <p className="text-sm text-choco/60">
+                    <p className="text-sm text-choco/75">
                       {dateFormat.format(new Date(order.created_at))} ·{' '}
                       <span className="capitalize">{order.pickup_mode}</span>
                     </p>
@@ -126,7 +126,31 @@ export default function MyOrdersPage() {
                   </span>
                 </div>
 
-                <p className="mt-2 text-sm text-choco/80">{STATUS_HELP[order.status]}</p>
+                <p className="mt-2 text-sm text-choco/80">
+                  {order.status === 'cancelado' && order.cancel_reason
+                    ? CANCEL_REASONS[order.cancel_reason] ?? STATUS_HELP.cancelado
+                    : STATUS_HELP[order.status]}
+                </p>
+
+                {(order.pickup_at || order.notes || (order.status === 'pendiente' && order.expires_at)) && (
+                  <div className="mt-3 space-y-1 bg-crema px-3 py-2 text-sm">
+                    {order.pickup_at && (
+                      <p>
+                        <strong>Recogida:</strong> {dateFormat.format(new Date(order.pickup_at))}
+                      </p>
+                    )}
+                    {order.notes && (
+                      <p>
+                        <strong>Notas:</strong> {order.notes}
+                      </p>
+                    )}
+                    {order.status === 'pendiente' && order.expires_at && (
+                      <p className="text-choco/80">
+                        Si no se prepara antes del {dateFormat.format(new Date(order.expires_at))}, se cancela solo.
+                      </p>
+                    )}
+                  </div>
+                )}
 
                 <ul className="mt-4 divide-y divide-crema-deep border-y border-crema-deep text-sm">
                   {order.order_items.map((item) => (
@@ -146,7 +170,7 @@ export default function MyOrdersPage() {
                       type="button"
                       onClick={() => handleCancel(order)}
                       disabled={working === order.id}
-                      className="text-sm text-choco/60 underline-offset-4 hover:text-fresa hover:underline disabled:opacity-60"
+                      className="text-sm text-choco/75 underline-offset-4 hover:text-fresa-dark hover:underline disabled:opacity-60"
                     >
                       {working === order.id ? 'Cancelando…' : 'Cancelar pedido'}
                     </button>

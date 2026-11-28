@@ -1,3 +1,4 @@
+import { Suspense, lazy } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { useAuth } from './auth/authContext.js'
 import CartProvider from './cart/CartProvider.jsx'
@@ -5,12 +6,17 @@ import CatalogProvider from './catalog/CatalogProvider.jsx'
 import LoadingScreen from './components/LoadingScreen.jsx'
 import ProtectedRoute from './components/ProtectedRoute.jsx'
 import { WaveTransitionProvider } from './components/WaveTransition.jsx'
-import AdminPage from './pages/AdminPage.jsx'
 import HomePage from './pages/HomePage.jsx'
 import LoginPage from './pages/LoginPage.jsx'
-import MyOrdersPage from './pages/MyOrdersPage.jsx'
-import OrdersPage from './pages/OrdersPage.jsx'
 import RegisterPage from './pages/RegisterPage.jsx'
+
+// Páginas que no se necesitan al entrar: se descargan solo cuando se abren.
+const AdminPage = lazy(() => import('./pages/AdminPage.jsx'))
+const OrdersPage = lazy(() => import('./pages/OrdersPage.jsx'))
+const MyOrdersPage = lazy(() => import('./pages/MyOrdersPage.jsx'))
+const ProfilePage = lazy(() => import('./pages/ProfilePage.jsx'))
+const NewPasswordPage = lazy(() => import('./pages/NewPasswordPage.jsx'))
+const RecoverPasswordPage = lazy(() => import('./pages/RecoverPasswordPage.jsx'))
 
 function RootRoute() {
   const { isAuthenticated, user, loading } = useAuth()
@@ -51,10 +57,21 @@ export default function App() {
       <CartProvider>
         <WaveTransitionProvider>
           <div className="relative z-10">
+            <Suspense fallback={<LoadingScreen />}>
             <Routes>
               <Route path="/" element={<RootRoute />} />
               <Route path="/login" element={<LoginPage />} />
               <Route path="/registro" element={<RegisterPage />} />
+              <Route path="/recuperar" element={<RecoverPasswordPage />} />
+              <Route path="/nueva-contrasena" element={<NewPasswordPage />} />
+              <Route
+                path="/perfil"
+                element={
+                  <ProtectedRoute>
+                    <ProfilePage />
+                  </ProtectedRoute>
+                }
+              />
               <Route
                 path="/admin"
                 element={
@@ -90,6 +107,7 @@ export default function App() {
               <Route path="/home" element={<Navigate to="/" replace />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
+            </Suspense>
           </div>
         </WaveTransitionProvider>
       </CartProvider>
