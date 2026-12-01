@@ -55,21 +55,24 @@ export default function AuthProvider({ children }) {
     }
   }, [])
 
-  const login = useCallback(async (email, password) => {
+  // captchaToken: código de la casilla "no soy un robot" (si está activada).
+  const login = useCallback(async (email, password, captchaToken) => {
     const { error } = await supabase.auth.signInWithPassword({
       email: email.trim().toLowerCase(),
       password,
+      options: captchaToken ? { captchaToken } : undefined,
     })
     return error ? { ok: false, error: friendlyError(error) } : { ok: true }
   }, [])
 
-  const register = useCallback(async (name, email, password) => {
+  const register = useCallback(async (name, email, password, captchaToken) => {
     const { data, error } = await supabase.auth.signUp({
       email: email.trim().toLowerCase(),
       password,
       options: {
         data: { name: name.trim() },
         emailRedirectTo: window.location.origin,
+        ...(captchaToken ? { captchaToken } : {}),
       },
     })
 
@@ -99,9 +102,10 @@ export default function AuthProvider({ children }) {
   }, [])
 
   // Envía el correo para crear una contraseña nueva.
-  const requestPasswordReset = useCallback(async (email) => {
+  const requestPasswordReset = useCallback(async (email, captchaToken) => {
     const { error } = await supabase.auth.resetPasswordForEmail(email.trim().toLowerCase(), {
       redirectTo: `${window.location.origin}/nueva-contrasena`,
+      ...(captchaToken ? { captchaToken } : {}),
     })
     return error ? { ok: false, error: friendlyError(error) } : { ok: true }
   }, [])

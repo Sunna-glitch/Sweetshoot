@@ -55,7 +55,13 @@ En **Authentication**:
   - *Site URL*: `http://localhost:5173` (al publicar, la dirección real).
   - *Redirect URLs*: añade `http://localhost:5173/**` (y, al publicar, `https://tudominio.com/**`). Sin esto, el enlace de **recuperar contraseña** no funciona.
 - **Sign In / Providers → Email → Confirm email**: puede estar desactivado mientras desarrolláis, pero **actívalo antes de publicar** (ver `docs/PUBLICAR.md`).
-- (Recomendado al publicar) **Attack Protection → CAPTCHA**: activa hCaptcha o Cloudflare Turnstile para frenar registros automáticos.
+- **SMTP Settings** (*Authentication → Emails*): activa *Custom SMTP* con Brevo (`smtp-relay.brevo.com`, puerto `587`, el usuario y una clave SMTP de *Brevo → SMTP y API → SMTP*). Sin esto, los correos de registro y de recuperar contraseña salen del servidor de Supabase, que solo permite unos pocos por hora.
+- **CAPTCHA** (recomendado al publicar), para frenar registros automáticos. La app ya trae la casilla de Cloudflare Turnstile en login, registro y recuperar contraseña:
+  1. En <https://dash.cloudflare.com> → **Turnstile** → **Add widget**: nombre `Sweetshot`, dominios `localhost` y el de la web publicada, modo *Managed*. Te da una **Site Key** (pública) y una **Secret Key**.
+  2. Pon la Site Key en `VITE_TURNSTILE_SITE_KEY` (en `.env.local` y en las variables de Vercel) y vuelve a publicar.
+  3. Solo después, en Supabase → **Authentication → Attack Protection** → activa *CAPTCHA protection*, elige *Turnstile* y pega la **Secret Key**.
+
+  > El orden importa: si activas el CAPTCHA en Supabase antes de que la web publicada tenga la Site Key, nadie podrá iniciar sesión.
 
 ## 5. Crear el primer administrador
 
@@ -102,6 +108,9 @@ Envía al cliente: **confirmación al reservar**, **"tu pedido está listo"** y 
    - `BREVO_API_KEY` = la clave de Brevo
    - `EMAIL_FROM` = `Sweetshot <el-correo-que-verificaste@ejemplo.com>`
    - `TIME_ZONE` (opcional) = tu zona horaria, por ejemplo `America/Mexico_City`, para las horas del correo. Si no lo pones, usa `America/Santo_Domingo`.
+   - `SITE_URL` (opcional) = la dirección de la web publicada, por ejemplo `https://sweetshoot.vercel.app`. Si está, el correo lleva un botón «Ver mis pedidos».
+
+   El logo del correo es `images/branding/logo-email.png` en *Storage* (PNG, porque Gmail no muestra SVG). Para cambiarlo, sube otro con ese mismo nombre.
 6. Publica la función con el nombre **`order-email`** y desactiva *Verify JWT with legacy secret* (ver arriba).
 
 > **Remitente de Gmail, Hotmail…**: sirve para empezar, pero algunos correos pueden acabar en *spam*. Para vender de verdad conviene un dominio propio verificado en Brevo (ver `docs/PUBLICAR.md`).

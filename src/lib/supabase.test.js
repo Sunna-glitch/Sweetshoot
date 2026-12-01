@@ -11,6 +11,7 @@ describe('friendlyError', () => {
     ['Unsupported provider: provider is not enabled', 'aún no está activado'],
     ['TypeError: Failed to fetch', 'No hay conexión'],
     ['New password should be different from the old password.', 'distinta de la anterior'],
+    ['captcha protection: request disallowed (invalid-input-response)', 'no eres un robot'],
   ])('traduce "%s"', (message, expected) => {
     expect(friendlyError({ message })).toContain(expected)
   })

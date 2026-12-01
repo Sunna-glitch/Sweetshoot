@@ -3,6 +3,8 @@ import { Navigate, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/authContext.js'
 import AuthLayout from '../components/AuthLayout.jsx'
 import AuthProviders from '../components/AuthProviders.jsx'
+import Captcha from '../components/Captcha.jsx'
+import { CAPTCHA_ENABLED } from '../components/captchaConfig.js'
 import { useWaveNavigate } from '../components/waveContext.js'
 
 export default function RegisterPage() {
@@ -16,6 +18,7 @@ export default function RegisterPage() {
   const [attempt, setAttempt] = useState(0)
   const [busy, setBusy] = useState(false)
   const [confirmEmail, setConfirmEmail] = useState('')
+  const [captchaToken, setCaptchaToken] = useState('')
 
   if (isAuthenticated) {
     return <Navigate to="/" replace />
@@ -26,7 +29,7 @@ export default function RegisterPage() {
     setError('')
     setBusy(true)
 
-    const result = await register(name, email, password)
+    const result = await register(name, email, password, captchaToken)
     setBusy(false)
 
     if (result.ok && result.needsConfirmation) {
@@ -112,7 +115,13 @@ export default function RegisterPage() {
               </p>
             )}
 
-            <button type="submit" disabled={busy} className="btn-red w-full disabled:opacity-60">
+            <Captcha onToken={setCaptchaToken} resetKey={attempt} />
+
+            <button
+              type="submit"
+              disabled={busy || (CAPTCHA_ENABLED && !captchaToken)}
+              className="btn-red w-full disabled:opacity-60"
+            >
               {busy ? 'Creando cuenta…' : 'Crear cuenta'}
             </button>
           </form>

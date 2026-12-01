@@ -11,6 +11,7 @@ La app es una web estática (React) que habla con Supabase, así que se puede pu
    - `VITE_SUPABASE_URL`
    - `VITE_SUPABASE_ANON_KEY`
    - `VITE_AUTH_PROVIDERS` (vacía si solo usáis correo y contraseña)
+   - `VITE_TURNSTILE_SITE_KEY` (la Site Key de Cloudflare Turnstile, para el CAPTCHA; ver `docs/SUPABASE.md`)
 5. **Deploy**. En un minuto tendrás una dirección tipo `https://sweetshoot.vercel.app`.
 
 Cada vez que se una algo a `main`, Vercel vuelve a publicar solo. Los pull requests tienen su propia dirección de prueba.
@@ -37,7 +38,8 @@ En Supabase → **Authentication → URL Configuration**:
 
 **Cuentas y seguridad**
 - [ ] **Confirm email activado** (Authentication → Providers → Email).
-- [ ] **CAPTCHA activado** (Authentication → Attack Protection) para frenar registros automáticos.
+- [ ] **CAPTCHA activado**: primero `VITE_TURNSTILE_SITE_KEY` en Vercel y publicar; después la Secret Key en Supabase → Authentication → Attack Protection.
+- [ ] **SMTP de Brevo** activado para los correos de cuentas (Authentication → Emails → SMTP Settings).
 - [ ] Solo las cuentas que deben ser **administrador** o **empleado** lo son (Administración → Equipo).
 - [ ] Ninguna clave `service_role`/`secret` está en el código ni en Vercel.
 

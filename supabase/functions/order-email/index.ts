@@ -10,6 +10,9 @@
 //   EMAIL_FROM      remitente verificado en Brevo, p. ej. "Sweetshot <tucorreo@gmail.com>"
 //                   (Brevo → Senders: el correo tiene que estar verificado)  (obligatorio)
 //   TIME_ZONE       zona horaria para las horas del correo (por defecto America/Santo_Domingo)
+//   SITE_URL        dirección de la web publicada, p. ej. https://sweetshoot.vercel.app
+//                   (opcional: si está, el correo lleva el botón "Ver mis pedidos")
+// El logo sale de images/branding/logo-email.png en el almacenamiento de Supabase.
 // SUPABASE_URL, SUPABASE_ANON_KEY y SUPABASE_SERVICE_ROLE_KEY los pone Supabase solo.
 
 import { createClient } from 'npm:@supabase/supabase-js@2.119.0'
@@ -152,17 +155,54 @@ Deno.serve(async (req) => {
     },
   }[type as 'confirmacion' | 'listo' | 'cancelado']
 
+  // Logo en PNG (Gmail no muestra SVG), guardado en el almacenamiento público de Supabase.
+  const logoUrl = `${url}/storage/v1/object/public/images/branding/logo-email.png`
+  const siteUrl = (Deno.env.get('SITE_URL') ?? '').replace(/\/+$/, '')
+  const modality = order.pickup_mode === 'virtual' ? 'Virtual' : 'Presencial (recoger en tienda)'
+  const status = { confirmacion: 'Reservado', listo: 'Listo para recoger', cancelado: 'Cancelado' }[
+    type as 'confirmacion' | 'listo' | 'cancelado'
+  ]
+  const statusColor = type === 'cancelado' ? '#a83e62' : type === 'listo' ? '#2f7a4f' : '#5b3a2e'
+  const button = siteUrl
+    ? `<p style="margin:28px 0 0;text-align:center">
+         <a href="${escapeHtml(siteUrl)}/mis-pedidos" style="display:inline-block;background:#c9416b;color:#ffffff;text-decoration:none;font-weight:bold;font-size:14px;padding:12px 28px">Ver mis pedidos</a>
+       </p>`
+    : ''
+
   const html = `
+    <div style="display:none;max-height:0;overflow:hidden">${escapeHtml(content.subject)} · Sweetshot</div>
     <div style="background:#fff1e0;padding:32px 16px;font-family:Arial,Helvetica,sans-serif;color:#5b3a2e">
-      <div style="max-width:480px;margin:0 auto;background:#ffffff;padding:32px">
-        <p style="margin:0;font-size:24px">Sweetshot</p>
-        <p style="margin:4px 0 0;font-size:12px;letter-spacing:3px;color:#a83e62">DULZURA EN UN CLICK</p>
-        <h1 style="margin:28px 0 8px;font-size:22px">${content.title}</h1>
-        <p style="margin:0 0 20px;font-size:14px;line-height:1.6">${content.text}</p>
-        ${extras}
-        <table style="width:100%;border-collapse:collapse;font-size:14px">${rows}</table>
-        <p style="margin:16px 0 0;font-size:16px;text-align:right"><strong>Total ${money(order.total)}</strong></p>
-        <p style="margin:28px 0 0;font-size:12px;color:#5b3a2e">Pagas al recoger. ¡Gracias por tu compra!</p>
+      <div style="max-width:480px;margin:0 auto;background:#ffffff">
+        <div style="background:#f4a3b8;padding:24px 32px;text-align:center">
+          <img src="${logoUrl}" width="48" height="67" alt="" style="display:block;margin:0 auto 8px;border:0">
+          <p style="margin:0;font-size:24px;font-weight:bold;color:#5b3a2e">Sweetshot</p>
+          <p style="margin:4px 0 0;font-size:11px;letter-spacing:3px;color:#5b3a2e">DULZURA EN UN CLICK</p>
+        </div>
+        <div style="padding:32px">
+          <h1 style="margin:0 0 8px;font-size:22px">${content.title}</h1>
+          <p style="margin:0 0 20px;font-size:14px;line-height:1.6">${content.text}</p>
+          <table style="width:100%;border-collapse:collapse;font-size:13px;margin:0 0 20px;background:#fff8f0">
+            <tr>
+              <td style="padding:10px 12px">Pedido<br><strong style="font-size:15px">#${order.id}</strong></td>
+              <td style="padding:10px 12px">Fecha<br><strong style="font-size:15px">${escapeHtml(
+                new Date(order.created_at).toLocaleDateString('es', { timeZone, day: 'numeric', month: 'short' }),
+              )}</strong></td>
+              <td style="padding:10px 12px">Estado<br><strong style="font-size:15px;color:${statusColor}">${status}</strong></td>
+            </tr>
+          </table>
+          <p style="margin:0 0 8px;font-size:14px"><strong>Entrega:</strong> ${modality}</p>
+          ${extras}
+          <table style="width:100%;border-collapse:collapse;font-size:14px;margin-top:12px">${rows}</table>
+          <p style="margin:16px 0 0;font-size:16px;text-align:right"><strong>Total ${money(order.total)}</strong></p>
+          <p style="margin:20px 0 0;font-size:13px;line-height:1.6">${
+            type === 'cancelado' ? 'No se te cobrará nada.' : 'Pagas al recoger. ¡Gracias por tu compra!'
+          }</p>
+          ${button}
+        </div>
+        <div style="border-top:1px solid #f1dcc3;padding:16px 32px;font-size:11px;line-height:1.6;color:#7d5d50;text-align:center">
+          Recibes este correo porque hiciste un pedido en Sweetshot.<br>
+          ¿Dudas con tu pedido? Responde a este correo.
+        </div>
       </div>
     </div>`
 
@@ -171,6 +211,8 @@ Deno.serve(async (req) => {
     headers: { 'api-key': brevoKey, 'Content-Type': 'application/json', Accept: 'application/json' },
     body: JSON.stringify({
       sender: parseSender(from),
+      // Con remitentes de Gmail, Brevo cambia el "De" a @brevosend.com; así las respuestas llegan igual.
+      replyTo: { email: parseSender(from).email, name: parseSender(from).name },
       to: [{ email: order.customer_email, name: order.customer_name || undefined }],
       subject: content.subject,
       htmlContent: html,

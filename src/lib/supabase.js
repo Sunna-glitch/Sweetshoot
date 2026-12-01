@@ -29,6 +29,7 @@ export function friendlyError(error) {
   const message = error?.message ?? String(error ?? '')
 
   const known = [
+    [/captcha/i, 'No pudimos comprobar que no eres un robot. Marca la casilla otra vez y vuelve a intentarlo.'],
     [/invalid login credentials/i, 'Correo o contraseña incorrectos.'],
     [/user already registered/i, 'Ese correo ya está registrado.'],
     [/email not confirmed/i, 'Confirma tu correo antes de entrar (revisa tu bandeja de entrada).'],
