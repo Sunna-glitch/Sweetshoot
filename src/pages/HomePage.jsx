@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../auth/authContext.js'
 import { useCart } from '../cart/cartContext.js'
@@ -11,8 +11,10 @@ import PinArt from '../components/store/PinArt.jsx'
 import ProductCarousel from '../components/store/ProductCarousel.jsx'
 import ProductModal from '../components/store/ProductModal.jsx'
 import SideMenu from '../components/store/SideMenu.jsx'
+import UserAvatar from '../components/UserAvatar.jsx'
 import { MENU_ITEMS } from '../data/menu.js'
 import { GROW_SERVICES, SERVICES, formatPrice } from '../data/products.js'
+import { useTheme } from '../theme/themeContext.js'
 import { normalizeText } from '../utils/slug.js'
 
 function ProductThumb({ product, className = '' }) {
@@ -27,7 +29,9 @@ export default function HomePage() {
   const { user, logout } = useAuth()
   const { storeProducts: products, siteImages, ready, loadError } = useCatalog()
   const { count, openCart } = useCart()
+  const { dark, background } = useTheme()
   const [menuOpen, setMenuOpen] = useState(false)
+  const [userMenuOpen, setUserMenuOpen] = useState(false)
   const [active, setActive] = useState('inicio')
   const [query, setQuery] = useState('')
   const [selected, setSelected] = useState(null)
@@ -42,6 +46,16 @@ export default function HomePage() {
 
   const closeMenu = useCallback(() => setMenuOpen(false), [])
   const closeProduct = useCallback(() => setSelected(null), [])
+  const closeUserMenu = useCallback(() => setUserMenuOpen(false), [])
+
+  useEffect(() => {
+    if (!userMenuOpen) return undefined
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') setUserMenuOpen(false)
+    }
+    document.addEventListener('keydown', onKeyDown)
+    return () => document.removeEventListener('keydown', onKeyDown)
+  }, [userMenuOpen])
 
   function goToSection(id) {
     const item = MENU_ITEMS.find((entry) => entry.id === id)
@@ -51,7 +65,7 @@ export default function HomePage() {
   }
 
   return (
-    <div className="min-h-svh bg-white text-choco">
+    <div className="min-h-svh bg-white text-choco" data-theme={dark ? 'dark' : undefined}>
       <header className="sticky top-0 z-30 border-b border-crema-deep bg-white">
         <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-2.5 sm:px-6">
           <button
@@ -70,13 +84,70 @@ export default function HomePage() {
             <BrandLogo />
           </button>
 
-          <div className="ml-auto flex items-center gap-2 sm:gap-4">
-            <Link to="/mis-pedidos" className="hidden text-sm text-choco/75 hover:text-fresa-dark sm:block">
-              Mis pedidos
-            </Link>
-            <Link to="/perfil" className="hidden text-sm text-choco/75 hover:text-fresa-dark sm:block">
-              Mi perfil
-            </Link>
+          <div className="ml-auto flex items-center gap-1 sm:gap-3">
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => setUserMenuOpen((open) => !open)}
+                aria-expanded={userMenuOpen}
+                aria-haspopup="menu"
+                aria-label={`Menú de ${user.name}`}
+                className="flex items-center gap-2 px-1.5 py-1.5 text-sm text-choco transition-colors hover:bg-crema"
+              >
+                <UserAvatar user={user} size="h-9 w-9" />
+                <span className="hidden max-w-[9rem] truncate font-medium sm:block">{user.name}</span>
+                <svg
+                  viewBox="0 0 24 24"
+                  className={`h-4 w-4 shrink-0 transition-transform ${userMenuOpen ? 'rotate-180' : ''}`}
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
+              </button>
+
+              {userMenuOpen && (
+                <>
+                  <button
+                    type="button"
+                    tabIndex={-1}
+                    aria-hidden="true"
+                    onClick={closeUserMenu}
+                    className="fixed inset-0 z-40 cursor-default"
+                  />
+                  <div role="menu" className="absolute right-0 z-50 mt-1 w-52 border border-crema-deep bg-white py-1 shadow-lg">
+                    <Link
+                      role="menuitem"
+                      to="/perfil"
+                      onClick={closeUserMenu}
+                      className="block px-4 py-2.5 text-choco/80 transition-colors hover:bg-crema hover:text-choco"
+                    >
+                      Configuración
+                    </Link>
+                    <Link
+                      role="menuitem"
+                      to="/mis-pedidos"
+                      onClick={closeUserMenu}
+                      className="block px-4 py-2.5 text-choco/80 transition-colors hover:bg-crema hover:text-choco"
+                    >
+                      Mis pedidos
+                    </Link>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={logout}
+                      className="block w-full px-4 py-2.5 text-left text-choco/80 transition-colors hover:bg-crema hover:text-choco"
+                    >
+                      Cerrar sesión
+                    </button>
+                  </div>
+                </>
+              )}
+            </div>
             <button
               type="button"
               onClick={openCart}
@@ -103,8 +174,27 @@ export default function HomePage() {
       <SideMenu open={menuOpen} active={active} onSelect={goToSection} onClose={closeMenu} user={user} onLogout={logout} />
 
       <main>
-        <section id="inicio" className="scroll-mt-16 bg-crema">
-          <div className="mx-auto flex max-w-6xl flex-col items-center px-6 py-16 sm:py-20">
+        <section
+          id="inicio"
+          className="relative scroll-mt-16 bg-crema"
+          style={
+            background
+              ? {
+                  backgroundImage: `url("${background}")`,
+                  backgroundSize: 'cover',
+                  backgroundPosition: 'center',
+                }
+              : undefined
+          }
+        >
+          {background && (
+            <div
+              aria-hidden="true"
+              className="absolute inset-0"
+              style={{ backgroundColor: dark ? 'rgb(70 44 34 / 0.78)' : 'rgb(255 241 224 / 0.72)' }}
+            />
+          )}
+          <div className="relative mx-auto flex max-w-6xl flex-col items-center px-6 py-16 sm:py-20">
             <BrandLogo variant="stacked" />
             <div className="mt-10 flex w-full max-w-md flex-col gap-3 sm:flex-row">
               <label htmlFor="buscar" className="sr-only">

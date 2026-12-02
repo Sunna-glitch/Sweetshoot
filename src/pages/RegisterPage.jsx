@@ -5,6 +5,7 @@ import AuthLayout from '../components/AuthLayout.jsx'
 import AuthProviders from '../components/AuthProviders.jsx'
 import Captcha from '../components/Captcha.jsx'
 import { CAPTCHA_ENABLED } from '../components/captchaConfig.js'
+import PasswordToggle from '../components/PasswordToggle.jsx'
 import { useWaveNavigate } from '../components/waveContext.js'
 
 export default function RegisterPage() {
@@ -14,6 +15,7 @@ export default function RegisterPage() {
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState('')
   const [attempt, setAttempt] = useState(0)
   const [busy, setBusy] = useState(false)
@@ -96,17 +98,20 @@ export default function RegisterPage() {
 
             <div>
               <label htmlFor="password" className="sr-only">Contraseña</label>
-              <input
-                id="password"
-                type="password"
-                autoComplete="new-password"
-                required
-                minLength={6}
-                value={password}
-                onChange={(event) => setPassword(event.target.value)}
-                placeholder="Contraseña"
-                className="auth-field"
-              />
+              <div className="relative">
+                <input
+                  id="password"
+                  type={showPassword ? 'text' : 'password'}
+                  autoComplete="new-password"
+                  required
+                  minLength={6}
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
+                  placeholder="Contraseña"
+                  className="auth-field pr-11"
+                />
+                <PasswordToggle visible={showPassword} onToggle={setShowPassword} />
+              </div>
             </div>
 
             {error && (

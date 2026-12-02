@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { friendlyError, supabase } from '../lib/supabase.js'
+import { friendlyError, removeImage, supabase, uploadImage } from '../lib/supabase.js'
 import { AuthContext } from './authContext.js'
 
 // Cuentas reales con Supabase Auth. El rol (buyer / seller / admin) vive en la
@@ -24,6 +24,7 @@ async function loadProfile(authUser) {
       'Cliente',
     role: data?.role ?? 'buyer',
     phone: data?.phone || authUser.phone || '',
+    photo: data?.photo_url || '',
   }
 }
 
@@ -130,6 +131,32 @@ export default function AuthProvider({ children }) {
     [user],
   )
 
+  // Foto de perfil: se sube al bucket y su dirección queda en profiles.photo_url.
+  // file: Blob listo para subir, o null/undefined para quitar la foto.
+  const updatePhoto = useCallback(
+    async (file) => {
+      const previous = user?.photo || ''
+      let photoUrl = ''
+
+      try {
+        if (file) photoUrl = await uploadImage(file, `perfiles/${user.id}`)
+      } catch (error) {
+        return { ok: false, error: friendlyError(error) }
+      }
+
+      const { error } = await supabase
+        .from('profiles')
+        .update({ photo_url: photoUrl || null })
+        .eq('id', user.id)
+      if (error) return { ok: false, error: friendlyError(error) }
+
+      if (previous && previous !== photoUrl) removeImage(previous).catch(() => {})
+      setUser((current) => (current ? { ...current, photo: photoUrl } : current))
+      return { ok: true }
+    },
+    [user],
+  )
+
   const logout = useCallback(async () => {
     await supabase.auth.signOut()
     setUser(null)
@@ -148,6 +175,7 @@ export default function AuthProvider({ children }) {
       requestPasswordReset,
       updatePassword,
       updateProfile,
+      updatePhoto,
       logout,
     }),
     [
@@ -161,6 +189,7 @@ export default function AuthProvider({ children }) {
       requestPasswordReset,
       updatePassword,
       updateProfile,
+      updatePhoto,
       logout,
     ],
   )

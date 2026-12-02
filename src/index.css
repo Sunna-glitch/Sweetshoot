@@ -62,7 +62,7 @@ body {
   }
 
   .auth-field {
-    @apply w-full rounded-[10px] border border-line bg-white px-3.5 py-3.5 text-[15px] text-brown outline-none transition-colors placeholder:text-brown/75 focus:border-pink-vivid focus:ring-2 focus:ring-pink-vivid/15;
+    @apply w-full rounded-none border border-line bg-white px-3.5 py-3.5 text-[15px] text-brown outline-none transition-colors placeholder:text-brown/75 focus:border-pink-vivid focus:ring-2 focus:ring-pink-vivid/15;
   }
 
   .btn-red {
@@ -520,4 +520,142 @@ body {
   .splash-drip {
     display: none;
   }
+}
+
+/* ---------- Configuración ---------- */
+.config-entrada {
+  animation: config-entrada 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes config-entrada {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.config-pop {
+  animation: config-pop 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+
+@keyframes config-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .config-entrada,
+  .config-pop {
+    animation: none;
+  }
+}
+
+/* ---------- Modo oscuro (fondos en chocolate) ----------
+   Se activa poniendo data-theme="dark" en la raíz de una página de la tienda;
+   el login y el registro no lo llevan, así que no cambian. Solo cambian los
+   fondos, los bordes y el texto principal: los botones y bandas de chocolate
+   y los textos blancos se quedan como están. */
+[data-theme='dark'] {
+  color-scheme: dark;
+  background-color: #2e1d17;
+  /* El texto hereda claro desde la raíz: los títulos sin clase de color
+     (h1, h2, etc.) se quedarían en chocolate sobre chocolate. */
+  color: #f6e7d5;
+}
+
+/* Fondos: secciones en chocolate, tarjetas e inputs en chocolate claro. */
+[data-theme='dark'] .bg-crema {
+  background-color: #462c22;
+}
+
+[data-theme='dark'] .bg-crema\/50 {
+  background-color: rgb(70 44 34 / 0.5);
+}
+
+[data-theme='dark'] .bg-crema\/85 {
+  background-color: rgb(70 44 34 / 0.85);
+}
+
+[data-theme='dark'] .bg-white {
+  background-color: #5b3a2e;
+}
+
+[data-theme='dark'] .bg-white\/90 {
+  background-color: rgb(91 58 46 / 0.9);
+}
+
+/* Botones, bandas y énfasis en chocolate: marrón más claro para que destaquen
+   sobre las tarjetas. */
+[data-theme='dark'] .bg-choco {
+  background-color: #7a5646;
+}
+
+/* Bordes sobre fondo oscuro. */
+[data-theme='dark'] .border-crema-deep {
+  border-color: #8a6552;
+}
+
+[data-theme='dark'] .divide-crema-deep > * + * {
+  border-color: #8a6552;
+}
+
+[data-theme='dark'] .border-choco {
+  border-color: #a8795f;
+}
+
+/* Texto principal claro (blancos y rosas no cambian). */
+[data-theme='dark'] .text-choco {
+  color: #f6e7d5;
+}
+
+[data-theme='dark'] .text-choco\/75 {
+  color: rgb(246 231 213 / 0.75);
+}
+
+[data-theme='dark'] .text-choco\/80 {
+  color: rgb(246 231 213 / 0.8);
+}
+
+[data-theme='dark'] .text-choco\/70 {
+  color: rgb(246 231 213 / 0.7);
+}
+
+[data-theme='dark'] .text-choco\/60 {
+  color: rgb(246 231 213 / 0.6);
+}
+
+/* Iconos de los campos de contraseña (marrón sobre chocolate). */
+[data-theme='dark'] .text-brown\/75 {
+  color: rgb(246 231 213 / 0.75);
+}
+
+[data-theme='dark'] .hover\:text-brown:hover {
+  color: #f6e7d5;
+}
+
+[data-theme='dark'] .hover\:text-choco:hover {
+  color: #f6e7d5;
+}
+
+[data-theme='dark'] .placeholder\:text-choco\/75::placeholder {
+  color: rgb(246 231 213 / 0.75);
+}
+
+/* Estados de ratón sobre fondos claros. */
+[data-theme='dark'] .hover\:bg-crema:hover {
+  background-color: #462c22;
+}
+
+[data-theme='dark'] .hover\:bg-white:hover {
+  background-color: #634036;
 }

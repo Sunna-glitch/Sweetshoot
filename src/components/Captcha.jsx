@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { CAPTCHA_ENABLED, CAPTCHA_SITE_KEY } from './captchaConfig.js'
 
 // Casilla "no soy un robot" de Cloudflare Turnstile (gratis).
@@ -17,6 +17,8 @@ function loadTurnstile() {
     script.async = true
     script.onload = () => resolve(window.turnstile)
     script.onerror = () => {
+      // Se quita la etiqueta para que el reintento vuelva a pedirla.
+      script.remove()
       scriptPromise = null
       reject(new Error('No se pudo cargar Turnstile'))
     }
@@ -32,6 +34,8 @@ export default function Captcha({ onToken, resetKey = 0 }) {
   const box = useRef(null)
   const widget = useRef(null)
   const onTokenRef = useRef(onToken)
+  const [loadError, setLoadError] = useState(false)
+  const [retry, setRetry] = useState(0)
 
   useEffect(() => {
     onTokenRef.current = onToken
@@ -53,14 +57,19 @@ export default function Captcha({ onToken, resetKey = 0 }) {
           'error-callback': () => onTokenRef.current(''),
         })
       })
-      .catch(() => onTokenRef.current(''))
+      .catch(() => {
+        if (cancelled) return
+        // Sin aviso el botón de entrar quedaría deshabilitado para siempre.
+        onTokenRef.current('')
+        setLoadError(true)
+      })
 
     return () => {
       cancelled = true
       if (widget.current !== null) window.turnstile?.remove(widget.current)
       widget.current = null
     }
-  }, [])
+  }, [retry])
 
   useEffect(() => {
     if (!resetKey || widget.current === null) return
@@ -69,5 +78,27 @@ export default function Captcha({ onToken, resetKey = 0 }) {
   }, [resetKey])
 
   if (!CAPTCHA_ENABLED) return null
+
+  if (loadError) {
+    return (
+      <div
+        role="alert"
+        className="flex min-h-[65px] flex-col items-center justify-center gap-2 border border-line bg-white px-4 py-3 text-center text-[13px] leading-relaxed text-brown/75"
+      >
+        <span>No se pudo cargar el CAPTCHA. Comprueba tu conexión e inténtalo otra vez.</span>
+        <button
+          type="button"
+          onClick={() => {
+            setLoadError(false)
+            setRetry((value) => value + 1)
+          }}
+          className="font-semibold text-pink-dark underline underline-offset-4"
+        >
+          Reintentar
+        </button>
+      </div>
+    )
+  }
+
   return <div ref={box} className="flex min-h-[65px] justify-center" />
 }

@@ -5,6 +5,7 @@ import AuthLayout from '../components/AuthLayout.jsx'
 import AuthProviders from '../components/AuthProviders.jsx'
 import Captcha from '../components/Captcha.jsx'
 import { CAPTCHA_ENABLED } from '../components/captchaConfig.js'
+import PasswordToggle from '../components/PasswordToggle.jsx'
 import { useWaveNavigate } from '../components/waveContext.js'
 
 export default function LoginPage() {
@@ -111,37 +112,7 @@ export default function LoginPage() {
               placeholder="Contraseña"
               className="auth-field pl-11 pr-11"
             />
-            <button
-              type="button"
-              onClick={() => setShowPassword((visible) => !visible)}
-              aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
-              className="absolute inset-y-0 right-0 flex items-center px-3.5 text-brown/75 transition-colors hover:text-brown"
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="h-[18px] w-[18px]"
-                aria-hidden="true"
-              >
-                {!showPassword ? (
-                  <>
-                    <path d="m3 3 18 18" />
-                    <path d="M10.6 10.6a3 3 0 0 0 4.2 4.2" />
-                    <path d="M9.9 5.2A10.6 10.6 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-2.2 3.2M6.2 6.2A17 17 0 0 0 2 12s3.5 7 10 7a10 10 0 0 0 3.8-.7" />
-                  </>
-                ) : (
-                  <>
-                    <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
-                    <circle cx="12" cy="12" r="3" />
-                  </>
-                )}
-              </svg>
-            </button>
+            <PasswordToggle visible={showPassword} onToggle={setShowPassword} />
           </div>
         </div>
 

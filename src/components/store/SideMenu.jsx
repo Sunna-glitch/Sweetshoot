@@ -2,6 +2,7 @@ import { useRef } from 'react'
 import useFocusTrap from '../../utils/useFocusTrap.js'
 import { Link } from 'react-router-dom'
 import { MENU_ITEMS } from '../../data/menu.js'
+import UserAvatar from '../UserAvatar.jsx'
 import BrandLogo from './BrandLogo.jsx'
 
 export default function SideMenu({ open, active, onSelect, onClose, user, onLogout }) {
@@ -85,8 +86,13 @@ export default function SideMenu({ open, active, onSelect, onClose, user, onLogo
         </ul>
 
         <div className="border-t border-crema-deep px-5 py-4">
-          <p className="truncate text-sm font-medium text-choco">{user.name}</p>
-          {user.email && <p className="truncate text-xs text-choco/75">{user.email}</p>}
+          <div className="flex items-center gap-3">
+            <UserAvatar user={user} size="h-10 w-10" />
+            <div className="min-w-0">
+              <p className="truncate text-sm font-medium text-choco">{user.name}</p>
+              {user.email && <p className="truncate text-xs text-choco/75">{user.email}</p>}
+            </div>
+          </div>
           <button
             type="button"
             onClick={onLogout}

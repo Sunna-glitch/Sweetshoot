@@ -9,5 +9,5 @@ export const MENU_ITEMS = [
   { id: 'electricidad', label: 'Electricidad', target: 'servicios' },
   { id: 'crecer', label: '¿Quieres crecer?', target: 'crecer' },
   { id: 'mis-pedidos', label: 'Mis pedidos', href: '/mis-pedidos' },
-  { id: 'perfil', label: 'Mi perfil', href: '/perfil' },
+  { id: 'perfil', label: 'Configuración', href: '/perfil' },
 ]

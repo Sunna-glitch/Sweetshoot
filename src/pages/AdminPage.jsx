@@ -10,6 +10,7 @@ import StatsPanel from '../components/admin/StatsPanel.jsx'
 import TeamPanel from '../components/admin/TeamPanel.jsx'
 import BrandLogo from '../components/store/BrandLogo.jsx'
 import { COLLAGE_MAX, COLLAGE_MIN } from '../data/products.js'
+import { useTheme } from '../theme/themeContext.js'
 import { makeProductId } from '../utils/slug.js'
 
 const CATEGORY_LABELS = { postres: 'Postres', pines: 'Pines' }
@@ -42,6 +43,7 @@ const TABS = [
 
 export default function AdminPage() {
   const { user, logout } = useAuth()
+  const { dark } = useTheme()
   const { products, siteImages, saveChanges, ready } = useCatalog()
   const [tab, setTab] = useState('resumen')
   const [unread, setUnread] = useState(0)
@@ -149,7 +151,7 @@ export default function AdminPage() {
   const collage = siteImages.loginCollage
 
   return (
-    <div className="min-h-svh bg-crema text-choco">
+    <div className="min-h-svh bg-crema text-choco" data-theme={dark ? 'dark' : undefined}>
       <header className="sticky top-0 z-30 border-b border-crema-deep bg-white">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-2.5 sm:px-6">
           <BrandLogo />

@@ -24,6 +24,16 @@ export async function uploadImage(blob, folder) {
   return supabase.storage.from(IMAGE_BUCKET).getPublicUrl(path).data.publicUrl
 }
 
+// Borra una imagen subida con uploadImage (mejor esfuerzo: si falla, no pasa nada).
+export async function removeImage(publicUrl) {
+  const marker = `/${IMAGE_BUCKET}/`
+  const start = publicUrl.lastIndexOf(marker)
+  if (start === -1) return
+
+  const { error } = await supabase.storage.from(IMAGE_BUCKET).remove([publicUrl.slice(start + marker.length)])
+  if (error) throw new Error(`No se pudo borrar la imagen: ${error.message}`)
+}
+
 // Traduce los mensajes de error más comunes de Supabase al español.
 export function friendlyError(error) {
   const message = error?.message ?? String(error ?? '')
@@ -39,6 +49,7 @@ export function friendlyError(error) {
     [/provider is not enabled|unsupported provider/i, 'Este método de acceso aún no está activado.'],
     [/failed to fetch|network/i, 'No hay conexión con el servidor. Revisa tu internet.'],
     [/could not find the function|schema cache|does not exist/i, 'Esta función aún no está activada en la base de datos: falta ejecutar el SQL nuevo (ver docs/SUPABASE.md).'],
+    [/row-level security|permission denied/i, 'No se pudo guardar: falta permiso en la base de datos (falta ejecutar el SQL nuevo, ver docs/SUPABASE.md).'],
     [/new password should be different/i, 'La contraseña nueva debe ser distinta de la anterior.'],
     [/auth session missing|session.*expired|invalid.*token/i, 'El enlace caducó. Pide uno nuevo.'],
   ]

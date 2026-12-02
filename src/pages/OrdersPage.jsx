@@ -5,6 +5,7 @@ import BrandLogo from '../components/store/BrandLogo.jsx'
 import { formatPrice } from '../data/products.js'
 import { supabase } from '../lib/supabase.js'
 import { CANCEL_REASONS, ORDER_STATUS, PAGE_SIZE, cancelOrder, listOrders, setOrderStatus } from '../orders/api.js'
+import { useTheme } from '../theme/themeContext.js'
 
 const TABS = [
   { id: 'pendiente', label: 'Pendientes' },
@@ -63,6 +64,7 @@ function playChime() {
 // Panel del personal: ve los pedidos y avisa al cliente cuando están listos.
 export default function OrdersPage() {
   const { user, logout } = useAuth()
+  const { dark } = useTheme()
   const [tab, setTab] = useState('pendiente')
   const [period, setPeriod] = useState('todo')
   const [search, setSearch] = useState('')
@@ -211,7 +213,7 @@ export default function OrdersPage() {
   const notificationsGranted = permission === 'granted'
 
   return (
-    <div className="min-h-svh bg-crema text-choco">
+    <div className="min-h-svh bg-crema text-choco" data-theme={dark ? 'dark' : undefined}>
       <header className="sticky top-0 z-30 border-b border-crema-deep bg-white">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-2.5 sm:px-6">
           <BrandLogo />

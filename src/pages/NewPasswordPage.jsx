@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/authContext.js'
 import AuthLayout from '../components/AuthLayout.jsx'
+import PasswordToggle from '../components/PasswordToggle.jsx'
 
 // Página a la que lleva el enlace del correo de recuperación.
 // Supabase ya abrió la sesión con ese enlace; aquí se elige la contraseña nueva.
@@ -10,6 +11,8 @@ export default function NewPasswordPage() {
   const navigate = useNavigate()
   const [password, setPassword] = useState('')
   const [repeat, setRepeat] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
+  const [showRepeat, setShowRepeat] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
 
@@ -46,32 +49,38 @@ export default function NewPasswordPage() {
             <label htmlFor="new-password" className="sr-only">
               Contraseña nueva
             </label>
-            <input
-              id="new-password"
-              type="password"
-              autoComplete="new-password"
-              required
-              minLength={6}
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              placeholder="Contraseña nueva"
-              className="auth-field"
-            />
+            <div className="relative">
+              <input
+                id="new-password"
+                type={showPassword ? 'text' : 'password'}
+                autoComplete="new-password"
+                required
+                minLength={6}
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                placeholder="Contraseña nueva"
+                className="auth-field pr-11"
+              />
+              <PasswordToggle visible={showPassword} onToggle={setShowPassword} />
+            </div>
           </div>
           <div>
             <label htmlFor="repeat-password" className="sr-only">
               Repite la contraseña
             </label>
-            <input
-              id="repeat-password"
-              type="password"
-              autoComplete="new-password"
-              required
-              value={repeat}
-              onChange={(event) => setRepeat(event.target.value)}
-              placeholder="Repite la contraseña"
-              className="auth-field"
-            />
+            <div className="relative">
+              <input
+                id="repeat-password"
+                type={showRepeat ? 'text' : 'password'}
+                autoComplete="new-password"
+                required
+                value={repeat}
+                onChange={(event) => setRepeat(event.target.value)}
+                placeholder="Repite la contraseña"
+                className="auth-field pr-11"
+              />
+              <PasswordToggle visible={showRepeat} onToggle={setShowRepeat} />
+            </div>
           </div>
 
           {error && (

@@ -5,6 +5,7 @@ import BrandLogo from '../components/store/BrandLogo.jsx'
 import { formatPrice } from '../data/products.js'
 import { supabase } from '../lib/supabase.js'
 import { CANCEL_REASONS, ORDER_STATUS, cancelOrder, listOrders } from '../orders/api.js'
+import { useTheme } from '../theme/themeContext.js'
 
 const STATUS_STYLES = {
   pendiente: 'bg-crema text-choco',
@@ -30,6 +31,7 @@ const dateFormat = new Intl.DateTimeFormat('es', {
 // Pedidos del cliente con su estado, actualizados en tiempo real.
 export default function MyOrdersPage() {
   const { user, logout } = useAuth()
+  const { dark } = useTheme()
   const [orders, setOrders] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -75,7 +77,7 @@ export default function MyOrdersPage() {
   }
 
   return (
-    <div className="min-h-svh bg-crema text-choco">
+    <div className="min-h-svh bg-crema text-choco" data-theme={dark ? 'dark' : undefined}>
       <header className="sticky top-0 z-30 border-b border-crema-deep bg-white">
         <div className="mx-auto flex max-w-3xl items-center gap-4 px-4 py-2.5 sm:px-6">
           <Link to="/" aria-label="Volver a la tienda">
